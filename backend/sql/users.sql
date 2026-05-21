@@ -1,0 +1,9 @@
+CREATE TABLE IF NOT EXISTS users (
+  id SERIAL PRIMARY KEY,
+  username VARCHAR(255) NOT NULL UNIQUE,
+  email VARCHAR(255) NOT NULL UNIQUE,
+  password_hash TEXT NOT NULL,
+  bio TEXT,
+  cooking_experience TEXT,
+  created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+);

@@ -12,3 +12,15 @@ datasource db {
   provider = "postgresql"
   url = env("DATABASE_URL")
 }
+
+model User {
+  id                Int      @id @default(autoincrement())
+  username          String   @unique
+  email             String   @unique
+  passwordHash      String   @map("password_hash")
+  bio               String?
+  cookingExperience String?  @map("cooking_experience")
+  createdAt         DateTime @default(now()) @map("created_at")
+
+  @@map("users")
+}
