@@ -15,10 +15,11 @@ app.use(express.json());
 app.use("/api/auth", authRoutes);
 
 app.get("/api/home", (req, res) => {
-    res.json({ message: "Hello World!" });
+  res.json({ message: "Hello World!" });
 });
+
+app.use("/api/recipes", require("./routes/recipes"));
 
 app.listen(PORT, () => {
-    console.log(`Server started on port ${PORT}`);
+  console.log(`Server started on port ${PORT}`);
 });
-
