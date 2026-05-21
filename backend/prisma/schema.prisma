@@ -10,31 +10,37 @@ generator client {
 
 datasource db {
   provider = "postgresql"
+  url      = env("DATABASE_URL")
 }
 
 model User {
-  id        Int      @id @default(autoincrement())
-  username  String   @unique
-  email     String   @unique
-  password  String
-  bio       String?
-  avatarUrl String?
-  createdAt DateTime @default(now())
-  recipes   Recipe[]
+  id                Int      @id @default(autoincrement())
+  username          String   @unique
+  email             String   @unique
+  passwordHash      String   @map("password_hash")
+  bio               String?
+  cookingExperience String?  @map("cooking_experience")
+  avatarUrl         String?  @map("avatar_url")
+  createdAt         DateTime @default(now()) @map("created_at")
+  recipes           Recipe[]
+
+  @@map("users")
 }
 
 model Recipe {
   id          Int      @id @default(autoincrement())
-  userId      Int
+  userId      Int      @map("user_id")
   title       String
   description String
   ingredients Json
   steps       Json
-  cookTime    String?
-  servingSize Int?
+  cookTime    String?  @map("cook_time")
+  servingSize Int?     @map("serving_size")
   category    String?
-  tags        String[]
-  imageUrl    String?
-  createdAt   DateTime @default(now())
+  tags        String[] @default([])
+  imageUrl    String?  @map("image_url")
+  createdAt   DateTime @default(now()) @map("created_at")
   user        User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@map("recipes")
 }

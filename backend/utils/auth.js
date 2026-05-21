@@ -1,0 +1,23 @@
+const jwt = require("jsonwebtoken");
+
+function signToken(userId) {
+  return jwt.sign({ userId }, process.env.JWT_SECRET, {
+    expiresIn: "7d",
+  });
+}
+
+function toPublicUser(user) {
+  return {
+    id: user.id,
+    username: user.username,
+    email: user.email,
+    bio: user.bio,
+    cookingExperience: user.cookingExperience,
+    createdAt: user.createdAt,
+  };
+}
+
+module.exports = {
+  signToken,
+  toPublicUser,
+};
