@@ -1,5 +1,7 @@
 "use client";
 import React, { useState, useEffect } from "react";
+import LoginPage from "@/app/login/page"
+import FeedPage from "@/app/feed/page"
 
 function Page() {
 
@@ -14,7 +16,13 @@ function Page() {
       });
   }, []);
 
-  return <div>{message}</div>;
+  return (
+  <div>
+    { message }
+    <LoginPage/>
+    <FeedPage/>
+  </div>
+  )
 }
 
 export default Page;
