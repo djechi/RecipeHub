@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 const FeedPage = () => {
   const router = useRouter();
   const [user] = useState<{ username: string } | null>(() => {
+    if (typeof window === "undefined") return null;
     const stored = localStorage.getItem("user");
     if (!stored) return null;
     try {
