@@ -11,6 +11,7 @@
 - cd backend
 - npm install
 - Create a .env file in the backend folder
+- npx prisma generate
 - npm run dev
 
 ### Frontend:
