@@ -1,6 +1,17 @@
 "use client";
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
+import Link from "next/link";
+
+type Recipe = {
+  id: number;
+  title: string;
+  description: string;
+  category: string | null;
+  imageUrl: string | null;
+  createdAt: string;
+  user: { id: number; username: string; avatarUrl: string | null };
+};
 
 const FeedPage = () => {
   const router = useRouter();
@@ -15,10 +26,19 @@ const FeedPage = () => {
     }
   });
 
+  const [recipes, setRecipes] = useState<Recipe[]>([]);
+  const [loading, setLoading] = useState(true);
+
   useEffect(() => {
     if (!user) {
       router.push("/login");
+      return;
     }
+    fetch("http://localhost:8080/api/recipes?limit=20")
+      .then((res) => res.json())
+      .then((data) => setRecipes(data.recipes ?? []))
+      .catch(() => setRecipes([]))
+      .finally(() => setLoading(false));
   }, [user, router]);
 
   function handleLogout() {
@@ -28,48 +48,71 @@ const FeedPage = () => {
   }
 
   return (
-    <div className="w-full h-full flex justify-center items-center flex-col">
-      <p className="text-2xl my-2"> Welcome {user?.username}</p>
-      <button
-        onClick={handleLogout}
-        className="bg-orange-500 rounded-2xl w-20 h-10 hover:bg-gray-500 cursor-pointer"
-      >
-        Logout
-      </button>
-      <p className="text-4xl my-5">Feed Page</p>
-      <div className="grid grid-cols-3 my-5 gap-[5vw]">
-        <div className="w-auto h-auto flex flex-col justify-center items-center">
-          <div className="w-50 h-50 bg-amber-600 rounded-2xl flex justify-center items-center cursor-pointer">
-            <p>Recipe 1 Img</p>
-          </div>
-          <p> Pizza </p>
-          <p> Mike Secret Pizza</p>
-          <p> 55 likes</p>
+    <div className="w-full min-h-screen bg-gray-50">
+      {/* Header */}
+      <div className="flex justify-between items-center px-8 py-4 bg-white shadow-sm">
+        <p className="text-xl font-bold text-orange-500">RecipeHub</p>
+        <p className="text-gray-600">Welcome, <span className="font-semibold">{user?.username}</span></p>
+        <div className="flex gap-3">
+          <Link
+            href="/recipes/new"
+            className="bg-orange-500 text-white rounded-lg px-4 py-2 font-semibold hover:bg-orange-600 transition"
+          >
+            + Create Recipe
+          </Link>
+          <button
+            onClick={handleLogout}
+            className="border border-gray-300 rounded-lg px-4 py-2 text-gray-600 hover:bg-gray-100 transition cursor-pointer"
+          >
+            Logout
+          </button>
         </div>
-        <div className="w-auto h-auto flex flex-col justify-center items-center">
-          <div className="w-50 h-50 bg-amber-600 rounded-2xl flex justify-center items-center cursor-pointer">
-            <p>Recipe 2 Img</p>
+      </div>
+
+      {/* Feed */}
+      <div className="max-w-5xl mx-auto px-4 py-8">
+        {loading ? (
+          <p className="text-center text-gray-400 mt-20">Loading recipes…</p>
+        ) : recipes.length === 0 ? (
+          <div className="text-center mt-20">
+            <p className="text-gray-400 text-lg">No recipes yet.</p>
+            <Link href="/recipes/new" className="text-orange-500 font-semibold hover:underline mt-2 inline-block">
+              Be the first to post one!
+            </Link>
           </div>
-          <p> Brownie </p>
-          <p> Protein Brownies </p>
-          <p> 52 likes</p>
-        </div>
-        <div className="w-auto h-auto flex flex-col justify-center items-center">
-          <div className="w-50 h-50 bg-amber-600 rounded-2xl flex justify-center items-center cursor-pointer">
-            <p>Recipe 3 Img</p>
+        ) : (
+          <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-6">
+            {recipes.map((recipe) => (
+              <Link key={recipe.id} href={`/recipes/${recipe.id}`}>
+                <div className="bg-white rounded-xl shadow-sm hover:shadow-md transition cursor-pointer overflow-hidden">
+                  {/* Image */}
+                  <div className="w-full h-44 bg-amber-600 flex items-center justify-center">
+                    {recipe.imageUrl ? (
+                      <img
+                        src={recipe.imageUrl}
+                        alt={recipe.title}
+                        className="w-full h-full object-cover"
+                      />
+                    ) : (
+                      <span className="text-white text-sm opacity-70">No image</span>
+                    )}
+                  </div>
+                  {/* Info */}
+                  <div className="p-4">
+                    {recipe.category && (
+                      <span className="text-xs font-semibold text-orange-500 uppercase tracking-wide">
+                        {recipe.category}
+                      </span>
+                    )}
+                    <p className="font-bold text-gray-900 mt-1 text-lg leading-tight">{recipe.title}</p>
+                    <p className="text-sm text-gray-500 mt-1">by {recipe.user.username}</p>
+                    <p className="text-sm text-gray-600 mt-2 line-clamp-2">{recipe.description}</p>
+                  </div>
+                </div>
+              </Link>
+            ))}
           </div>
-          <p> Juice </p>
-          <p> Kelp Juice</p>
-          <p> 55 likes</p>
-        </div>
-        <div className="w-auto h-auto flex flex-col justify-center items-center">
-          <div className="w-50 h-50 bg-amber-600 rounded-2xl flex justify-center items-center cursor-pointer">
-            <p>Recipe 4 Img</p>
-          </div>
-          <p> Chicken </p>
-          <p> Teriyaki Chicken </p>
-          <p> 55 likes</p>
-        </div>
+        )}
       </div>
     </div>
   );
