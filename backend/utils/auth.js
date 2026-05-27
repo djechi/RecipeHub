@@ -13,6 +13,7 @@ function toPublicUser(user) {
     email: user.email,
     bio: user.bio,
     cookingExperience: user.cookingExperience,
+    isAdmin: user.isAdmin ?? false,
     createdAt: user.createdAt,
   };
 }

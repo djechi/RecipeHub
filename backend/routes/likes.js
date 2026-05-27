@@ -2,22 +2,36 @@ const express = require("express");
 const router = express.Router({ mergeParams: true });
 const prisma = require("../lib/prisma");
 const verifyToken = require("../middleware/verifyToken");
+const { optionalVerifyToken } = require("../middleware/verifyToken");
 
 const getRecipeId = (req, res) => {
-  const id = parseInt(req.params.id, 10);
-  if (Number.isNaN(id)) {
+  const id = Number(req.params.id);
+  if (!Number.isInteger(id) || id <= 0) {
     res.status(400).json({ error: "Invalid recipe id" });
     return null;
   }
   return id;
 };
 
+const recipeExists = async (recipeId) => {
+  const recipe = await prisma.recipe.findUnique({
+    where: { id: recipeId },
+    select: { id: true },
+  });
+
+  return Boolean(recipe);
+};
+
 const toggleLike = (type) => async (req, res) => {
   const userId = req.user.id;
   const recipeId = getRecipeId(req, res);
-  if (!recipeId) return;
+  if (recipeId === null) return;
 
   try {
+    if (!(await recipeExists(recipeId))) {
+      return res.status(404).json({ error: "Recipe not found" });
+    }
+
     const existing = await prisma.recipeLike.findUnique({
       where: { userId_recipeId: { userId, recipeId } },
     });
@@ -42,21 +56,28 @@ const toggleLike = (type) => async (req, res) => {
   }
 };
 
-router.post("/like", verifyToken, toggleLike("like"));
-router.post("/dislike", verifyToken, toggleLike("dislike"));
+router.post("/:id/like", verifyToken, toggleLike("like"));
+router.post("/:id/dislike", verifyToken, toggleLike("dislike"));
 
-router.get("/likes", verifyToken, async (req, res) => {
-  const userId = req.user.id;
+router.get("/:id/likes", optionalVerifyToken, async (req, res) => {
   const recipeId = getRecipeId(req, res);
-  if (!recipeId) return;
+  if (recipeId === null) return;
 
   try {
+    if (!(await recipeExists(recipeId))) {
+      return res.status(404).json({ error: "Recipe not found" });
+    }
+
+    const userId = req.user?.id;
+
     const [likeCount, dislikeCount, userLike] = await Promise.all([
       prisma.recipeLike.count({ where: { recipeId, type: "like" } }),
       prisma.recipeLike.count({ where: { recipeId, type: "dislike" } }),
-      prisma.recipeLike.findUnique({
-        where: { userId_recipeId: { userId, recipeId } },
-      }),
+      userId
+        ? prisma.recipeLike.findUnique({
+            where: { userId_recipeId: { userId, recipeId } },
+          })
+        : Promise.resolve(null),
     ]);
 
     return res.json({

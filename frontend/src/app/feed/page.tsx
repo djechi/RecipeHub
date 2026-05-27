@@ -1,9 +1,15 @@
 "use client";
 import { useEffect, useState } from "react";
+import Link from "next/link";
 import { useRouter } from "next/navigation";
+import { API_BASE } from "@/lib/api";
 
 const FeedPage = () => {
   const router = useRouter();
+  const [recipes, setRecipes] = useState<
+    { id: number; title: string; description: string; user: { username: string } }[]
+  >([]);
+
   const [user] = useState<{ username: string } | null>(() => {
     if (typeof window === "undefined") return null;
     const stored = localStorage.getItem("user");
@@ -21,6 +27,17 @@ const FeedPage = () => {
     }
   }, [user, router]);
 
+  useEffect(() => {
+    if (!user) return;
+
+    fetch(`${API_BASE}/api/recipes`)
+      .then((res) => res.json())
+      .then((data) => {
+        if (data.recipes) setRecipes(data.recipes);
+      })
+      .catch(() => {});
+  }, [user]);
+
   function handleLogout() {
     localStorage.removeItem("token");
     localStorage.removeItem("user");
@@ -37,39 +54,29 @@ const FeedPage = () => {
         Logout
       </button>
       <p className="text-4xl my-5">Feed Page</p>
-      <div className="grid grid-cols-3 my-5 gap-[5vw]">
-        <div className="w-auto h-auto flex flex-col justify-center items-center">
-          <div className="w-50 h-50 bg-amber-600 rounded-2xl flex justify-center items-center cursor-pointer">
-            <p>Recipe 1 Img</p>
-          </div>
-          <p> Pizza </p>
-          <p> Mike Secret Pizza</p>
-          <p> 55 likes</p>
-        </div>
-        <div className="w-auto h-auto flex flex-col justify-center items-center">
-          <div className="w-50 h-50 bg-amber-600 rounded-2xl flex justify-center items-center cursor-pointer">
-            <p>Recipe 2 Img</p>
-          </div>
-          <p> Brownie </p>
-          <p> Protein Brownies </p>
-          <p> 52 likes</p>
-        </div>
-        <div className="w-auto h-auto flex flex-col justify-center items-center">
-          <div className="w-50 h-50 bg-amber-600 rounded-2xl flex justify-center items-center cursor-pointer">
-            <p>Recipe 3 Img</p>
-          </div>
-          <p> Juice </p>
-          <p> Kelp Juice</p>
-          <p> 55 likes</p>
-        </div>
-        <div className="w-auto h-auto flex flex-col justify-center items-center">
-          <div className="w-50 h-50 bg-amber-600 rounded-2xl flex justify-center items-center cursor-pointer">
-            <p>Recipe 4 Img</p>
-          </div>
-          <p> Chicken </p>
-          <p> Teriyaki Chicken </p>
-          <p> 55 likes</p>
-        </div>
+      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 my-5 gap-8 max-w-6xl px-4">
+        {recipes.length === 0 ? (
+          <p className="text-gray-500 col-span-full text-center">
+            No recipes yet. Create one to get started!
+          </p>
+        ) : (
+          recipes.map((recipe) => (
+            <Link
+              key={recipe.id}
+              href={`/recipe/${recipe.id}`}
+              className="flex flex-col items-center hover:opacity-90 transition"
+            >
+              <div className="w-50 h-50 min-w-[12rem] min-h-[12rem] bg-amber-600 rounded-2xl flex justify-center items-center">
+                <p className="text-white font-medium px-2 text-center">
+                  {recipe.title}
+                </p>
+              </div>
+              <p className="font-semibold mt-2">{recipe.title}</p>
+              <p className="text-gray-600 text-sm">{recipe.description}</p>
+              <p className="text-orange-500 text-sm">by {recipe.user.username}</p>
+            </Link>
+          ))
+        )}
       </div>
     </div>
   );

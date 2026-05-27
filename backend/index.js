@@ -21,6 +21,8 @@ app.get("/api/home", (req, res) => {
 app.use("/api/recipes", require("./routes/recipes"));
 app.use("/api/recipes", require("./routes/likes"));
 app.use("/api/recipes", require("./routes/saved"));
+app.use("/api/recipes/:id/comments", require("./routes/comments"));
+app.use("/api/comments", require("./routes/commentActions"));
 
 app.listen(PORT, () => {
   console.log(`Server started on port ${PORT}`);

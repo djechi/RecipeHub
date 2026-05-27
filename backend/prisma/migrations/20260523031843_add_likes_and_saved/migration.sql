@@ -1,9 +1,12 @@
+-- CreateEnum
+CREATE TYPE "recipe_like_type" AS ENUM ('like', 'dislike');
+
 -- CreateTable
 CREATE TABLE "recipe_likes" (
     "id" SERIAL NOT NULL,
     "user_id" INTEGER NOT NULL,
     "recipe_id" INTEGER NOT NULL,
-    "type" TEXT NOT NULL,
+    "type" "recipe_like_type" NOT NULL,
     "created_at" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP,
 
     CONSTRAINT "recipe_likes_pkey" PRIMARY KEY ("id")
