@@ -3,6 +3,10 @@
 import { useEffect, useState } from "react";
 import { useParams, useRouter } from "next/navigation";
 import Link from "next/link";
+import CommentList, { type Comment } from "@/components/CommentList";
+import CommentInput from "@/components/CommentInput";
+import LikeDislikeButtons from "@/components/LikeDislikeButtons";
+import { API_BASE, type AuthUser } from "@/lib/api";
 
 type Recipe = {
   id: number;
@@ -28,10 +32,11 @@ export default function RecipeDetailPage() {
   const { id } = useParams();
   const router = useRouter();
   const [recipe, setRecipe] = useState<Recipe | null>(null);
+  const [comments, setComments] = useState<Comment[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
 
-  const currentUser =
+  const currentUser: AuthUser | null =
     typeof window !== "undefined"
       ? (() => {
           try {
@@ -43,20 +48,30 @@ export default function RecipeDetailPage() {
       : null;
 
   useEffect(() => {
-    fetch(`http://localhost:8080/api/recipes/${id}`)
-      .then((res) => {
-        if (!res.ok) throw new Error("Recipe not found");
-        return res.json();
+    Promise.all([
+      fetch(`${API_BASE}/api/recipes/${id}`),
+      fetch(`${API_BASE}/api/recipes/${id}/comments`),
+    ])
+      .then(async ([recipeRes, commentsRes]) => {
+        if (!recipeRes.ok) throw new Error("Recipe not found");
+        const recipeData = await recipeRes.json();
+        setRecipe(recipeData);
+
+        if (commentsRes.ok) {
+          const commentsData = await commentsRes.json();
+          setComments(commentsData.comments ?? []);
+        } else {
+          setComments([]);
+        }
       })
-      .then((data) => setRecipe(data))
-      .catch((err) => setError(err.message))
+      .catch((err) => setError(err.message || "Failed to load recipe"))
       .finally(() => setLoading(false));
   }, [id]);
 
   async function handleDelete() {
     if (!confirm("Delete this recipe?")) return;
     const token = localStorage.getItem("token");
-    const res = await fetch(`http://localhost:8080/api/recipes/${id}`, {
+    const res = await fetch(`${API_BASE}/api/recipes/${id}`, {
       method: "DELETE",
       headers: { Authorization: `Bearer ${token}` },
     });
@@ -80,6 +95,14 @@ export default function RecipeDetailPage() {
         </Link>
       </main>
     );
+  }
+
+  function handleCommentAdded(comment: Comment) {
+    setComments((prev) => [comment, ...prev]);
+  }
+
+  function handleCommentDeleted(commentId: number) {
+    setComments((prev) => prev.filter((c) => c.id !== commentId));
   }
 
   return (
@@ -170,7 +193,41 @@ export default function RecipeDetailPage() {
             </ol>
           </div>
 
+          <div className="mt-8 pt-6 border-t border-gray-200">
+            <LikeDislikeButtons
+              recipeId={recipe.id}
+              isLoggedIn={Boolean(currentUser)}
+            />
+          </div>
         </div>
+
+        <section className="bg-white rounded-xl shadow-md p-8 mt-6">
+          <h2 className="text-xl font-bold text-gray-900 mb-4">
+            Comments ({comments.length})
+          </h2>
+
+          {currentUser ? (
+            <div className="mb-6">
+              <CommentInput
+                recipeId={recipe.id}
+                onCommentAdded={handleCommentAdded}
+              />
+            </div>
+          ) : (
+            <p className="text-sm text-gray-500 mb-6">
+              <Link href="/login" className="text-orange-500 hover:underline">
+                Log in
+              </Link>{" "}
+              to leave a comment.
+            </p>
+          )}
+
+          <CommentList
+            comments={comments}
+            currentUser={currentUser}
+            onDeleted={handleCommentDeleted}
+          />
+        </section>
       </div>
     </main>
   );
