@@ -4,30 +4,36 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { API_BASE, getStoredUser, isAdmin } from "@/lib/api";
 
+type Recipe = {
+  id: number;
+  title: string;
+  description: string;
+  category: string | null;
+  imageUrl: string | null;
+  createdAt: string;
+  user: { id: number; username: string; avatarUrl: string | null };
+};
+
 const FeedPage = () => {
   const router = useRouter();
-  const [recipes, setRecipes] = useState<
-    { id: number; title: string; description: string; user: { username: string } }[]
-  >([]);
-
   const [user] = useState(() => getStoredUser());
+  const [recipes, setRecipes] = useState<Recipe[]>([]);
+  const [loading, setLoading] = useState(true);
 
   useEffect(() => {
     if (!user) {
       router.push("/login");
+      return;
     }
-  }, [user, router]);
-
-  useEffect(() => {
-    if (!user) return;
 
     fetch(`${API_BASE}/api/recipes`)
       .then((res) => res.json())
       .then((data) => {
-        if (data.recipes) setRecipes(data.recipes);
+        setRecipes(data.recipes ?? []);
       })
-      .catch(() => {});
-  }, [user]);
+      .catch(() => setRecipes([]))
+      .finally(() => setLoading(false));
+  }, [user, router]);
 
   function handleLogout() {
     localStorage.removeItem("token");
@@ -36,47 +42,83 @@ const FeedPage = () => {
   }
 
   return (
-    <div className="w-full h-full flex justify-center items-center flex-col">
-      <p className="text-2xl my-2"> Welcome {user?.username}</p>
-      <div className="flex gap-3">
-        {isAdmin(user) && (
-          <Link
-            href="/admin"
-            className="bg-gray-800 text-white rounded-2xl px-4 h-10 flex items-center hover:bg-gray-700"
-          >
-            Admin
-          </Link>
-        )}
-        <button
-          onClick={handleLogout}
-          className="bg-orange-500 rounded-2xl w-20 h-10 hover:bg-gray-500 cursor-pointer"
-        >
-          Logout
-        </button>
-      </div>
-      <p className="text-4xl my-5">Feed Page</p>
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 my-5 gap-8 max-w-6xl px-4">
-        {recipes.length === 0 ? (
-          <p className="text-gray-500 col-span-full text-center">
-            No recipes yet. Create one to get started!
-          </p>
-        ) : (
-          recipes.map((recipe) => (
+    <div className="w-full min-h-screen bg-gray-50">
+      <div className="flex justify-between items-center px-8 py-4 bg-white shadow-sm">
+        <p className="text-xl font-bold text-orange-500">RecipeHub</p>
+        <p className="text-gray-600">
+          Welcome, <span className="font-semibold">{user?.username}</span>
+        </p>
+        <div className="flex gap-3">
+          {isAdmin(user) && (
             <Link
-              key={recipe.id}
-              href={`/recipe/${recipe.id}`}
-              className="flex flex-col items-center hover:opacity-90 transition"
+              href="/admin"
+              className="bg-gray-800 text-white rounded-lg px-4 py-2 font-semibold hover:bg-gray-700 transition"
             >
-              <div className="w-50 h-50 min-w-[12rem] min-h-[12rem] bg-amber-600 rounded-2xl flex justify-center items-center">
-                <p className="text-white font-medium px-2 text-center">
-                  {recipe.title}
-                </p>
-              </div>
-              <p className="font-semibold mt-2">{recipe.title}</p>
-              <p className="text-gray-600 text-sm">{recipe.description}</p>
-              <p className="text-orange-500 text-sm">by {recipe.user.username}</p>
+              Admin
             </Link>
-          ))
+          )}
+          <Link
+            href="/recipes/new"
+            className="bg-orange-500 text-white rounded-lg px-4 py-2 font-semibold hover:bg-orange-600 transition"
+          >
+            + Create Recipe
+          </Link>
+          <button
+            onClick={handleLogout}
+            className="border border-gray-300 rounded-lg px-4 py-2 text-gray-600 hover:bg-gray-100 transition cursor-pointer"
+          >
+            Logout
+          </button>
+        </div>
+      </div>
+
+      <div className="max-w-5xl mx-auto px-4 py-8">
+        {loading ? (
+          <p className="text-center text-gray-400 mt-20">Loading recipes...</p>
+        ) : recipes.length === 0 ? (
+          <div className="text-center mt-20">
+            <p className="text-gray-400 text-lg">No recipes yet.</p>
+            <Link
+              href="/recipes/new"
+              className="text-orange-500 font-semibold hover:underline mt-2 inline-block"
+            >
+              Be the first to post one!
+            </Link>
+          </div>
+        ) : (
+          <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-6">
+            {recipes.map((recipe) => (
+              <Link key={recipe.id} href={`/recipes/${recipe.id}`}>
+                <div className="bg-white rounded-xl shadow-sm hover:shadow-md transition cursor-pointer overflow-hidden">
+                  <div className="w-full h-44 bg-amber-600 flex items-center justify-center">
+                    {recipe.imageUrl ? (
+                      <img
+                        src={recipe.imageUrl}
+                        alt={recipe.title}
+                        className="w-full h-full object-cover"
+                      />
+                    ) : (
+                      <span className="text-white text-sm opacity-70">No image</span>
+                    )}
+                  </div>
+                  <div className="p-4">
+                    {recipe.category && (
+                      <span className="text-xs font-semibold text-orange-500 uppercase tracking-wide">
+                        {recipe.category}
+                      </span>
+                    )}
+                    <p className="font-bold text-gray-900 mt-1 text-lg leading-tight">
+                      {recipe.title}
+                    </p>
+                    <p className="text-sm text-gray-500 mt-1">by {recipe.user.username}</p>
+                    <p className="text-sm text-gray-600 mt-2 line-clamp-2">
+                      {recipe.description}
+                    </p>
+                  </div>
+                </div>
+              </Link>
+            ))}
+          </div>
         )}
       </div>
     </div>
