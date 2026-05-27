@@ -15,7 +15,7 @@ router.delete("/:id", verifyToken, async (req, res) => {
       prisma.comment.findUnique({ where: { id } }),
       prisma.user.findUnique({
         where: { id: req.user.id },
-        select: { isAdmin: true },
+        select: { role: true },
       }),
     ]);
 
@@ -23,7 +23,7 @@ router.delete("/:id", verifyToken, async (req, res) => {
       return res.status(404).json({ error: "Comment not found" });
     }
 
-    if (comment.userId !== req.user.id && !requester?.isAdmin) {
+    if (comment.userId !== req.user.id && requester?.role !== "admin") {
       return res.status(403).json({ error: "Forbidden" });
     }
 

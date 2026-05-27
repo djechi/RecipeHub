@@ -21,7 +21,8 @@ model User {
   bio               String?
   cookingExperience String?  @map("cooking_experience")
   avatarUrl         String?  @map("avatar_url")
-  isAdmin           Boolean  @default(false) @map("is_admin")
+  role              String   @default("user")
+  active            Boolean  @default(true)
   createdAt         DateTime @default(now()) @map("created_at")
   recipes           Recipe[]
   recipeLikes       RecipeLike[]

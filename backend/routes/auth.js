@@ -74,6 +74,10 @@ router.post("/login", async (req, res) => {
       return res.status(401).json({ error: "Invalid credentials" });
     }
 
+    if (!user.active) {
+      return res.status(403).json({ error: "Account has been banned" });
+    }
+
     const token = signToken(user.id);
 
     return res.status(200).json({

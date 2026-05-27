@@ -1,6 +1,6 @@
 "use client";
 
-import { API_BASE, authHeaders, type AuthUser } from "@/lib/api";
+import { API_BASE, authHeaders, isAdmin, type AuthUser } from "@/lib/api";
 
 export type Comment = {
   id: number;
@@ -56,7 +56,7 @@ export default function CommentList({
       {comments.map((comment) => {
         const canDelete =
           currentUser &&
-          (currentUser.id === comment.userId || currentUser.isAdmin);
+          (currentUser.id === comment.userId || isAdmin(currentUser));
 
         return (
           <li

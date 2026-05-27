@@ -3,8 +3,14 @@ export const API_BASE = "http://localhost:8080";
 export type AuthUser = {
   id: number;
   username: string;
-  isAdmin?: boolean;
+  email?: string;
+  role: string;
+  active?: boolean;
 };
+
+export function isAdmin(user: AuthUser | null): boolean {
+  return user?.role === "admin";
+}
 
 export function getStoredToken(): string | null {
   if (typeof window === "undefined") return null;

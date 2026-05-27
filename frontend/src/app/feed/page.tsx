@@ -2,7 +2,7 @@
 import { useEffect, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { API_BASE } from "@/lib/api";
+import { API_BASE, getStoredUser, isAdmin } from "@/lib/api";
 
 const FeedPage = () => {
   const router = useRouter();
@@ -10,16 +10,7 @@ const FeedPage = () => {
     { id: number; title: string; description: string; user: { username: string } }[]
   >([]);
 
-  const [user] = useState<{ username: string } | null>(() => {
-    if (typeof window === "undefined") return null;
-    const stored = localStorage.getItem("user");
-    if (!stored) return null;
-    try {
-      return JSON.parse(stored) as { username: string };
-    } catch {
-      return null;
-    }
-  });
+  const [user] = useState(() => getStoredUser());
 
   useEffect(() => {
     if (!user) {
@@ -47,12 +38,22 @@ const FeedPage = () => {
   return (
     <div className="w-full h-full flex justify-center items-center flex-col">
       <p className="text-2xl my-2"> Welcome {user?.username}</p>
-      <button
-        onClick={handleLogout}
-        className="bg-orange-500 rounded-2xl w-20 h-10 hover:bg-gray-500 cursor-pointer"
-      >
-        Logout
-      </button>
+      <div className="flex gap-3">
+        {isAdmin(user) && (
+          <Link
+            href="/admin"
+            className="bg-gray-800 text-white rounded-2xl px-4 h-10 flex items-center hover:bg-gray-700"
+          >
+            Admin
+          </Link>
+        )}
+        <button
+          onClick={handleLogout}
+          className="bg-orange-500 rounded-2xl w-20 h-10 hover:bg-gray-500 cursor-pointer"
+        >
+          Logout
+        </button>
+      </div>
       <p className="text-4xl my-5">Feed Page</p>
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 my-5 gap-8 max-w-6xl px-4">
         {recipes.length === 0 ? (
