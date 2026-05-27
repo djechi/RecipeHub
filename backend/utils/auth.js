@@ -13,6 +13,8 @@ function toPublicUser(user) {
     email: user.email,
     bio: user.bio,
     cookingExperience: user.cookingExperience,
+    role: user.role ?? "user",
+    active: user.active ?? true,
     createdAt: user.createdAt,
   };
 }
