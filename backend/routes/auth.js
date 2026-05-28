@@ -8,6 +8,52 @@ const { signToken, toPublicUser } = require("../utils/auth");
 const router = express.Router();
 const SALT_ROUNDS = 10;
 
+const passport = require("passport");
+const GoogleStrategy= require("passport-google-oauth20").Strategy;
+
+passport.use(
+  new GoogleStrategy(
+    {
+      clientID: process.env.GOOGLE_CLIENT_ID,
+      clientSecret: process.env.GOOGLE_CLIENT_SECRET,
+      callbackURL: "http://localhost:8080/api/auth/google/callback",
+    },
+    async (accessToken, refreshToken, profile, done) => {
+      try {
+        let user = await prisma.user.findUnique({
+          where: { googleId: profile.id },
+        });
+
+        if (!user) {
+          user = await prisma.user.findUnique({
+            where: { email: profile.emails[0].value },
+          });
+
+          if (user) {
+            user = await prisma.user.update({
+              where: { id: user.id },
+              data: { googleId: profile.id },
+            });
+          } else {
+            user = await prisma.user.create({
+              data: {
+                email: profile.emails[0].value,
+                username: profile.displayName.replace(/\s+/g, "").toLowerCase() + Math.floor(Math.random() * 10000),
+                googleId: profile.id,
+                avatarUrl: profile.photos?.[0]?.value ?? null,
+              },
+            });
+          }
+        }
+
+        return done(null, user);
+      } catch (err) {
+        return done(err, null);
+      }
+    }
+  )
+);
+
 router.post("/register", async (req, res) => {
   const { username, email, password } = req.body;
 
@@ -107,4 +153,30 @@ router.get("/me", verifyToken, async (req, res) => {
   }
 });
 
+router.get(
+  "/google",
+  passport.authenticate("google", {
+    scope: ["profile", "email"],
+    session: false,
+  })
+);
+
+router.get(
+  "/google/callback",
+  passport.authenticate("google", {
+    session: false,
+    failureRedirect: "http://localhost:3000/login?error=google_failed",
+  }),
+  (req,res) => {
+    const token = signToken(req.user.id);
+    const user = JSON.stringify({
+      id: req.user.id,
+      username: req.user.username,
+      role: req.user.role,
+    });
+    res.redirect(
+      `http://localhost:3000/auth/callback?token=${token}&user=${encodeURIComponent(user)}`
+    );
+  }
+);
 module.exports = router;

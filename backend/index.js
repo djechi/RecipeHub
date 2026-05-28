@@ -12,6 +12,9 @@ const PORT = 8080;
 app.use(cors());
 app.use(express.json());
 
+const passport = require("passport");
+app.use(passport.initialize());
+
 app.use("/api/auth", authRoutes);
 
 app.get("/api/home", (req, res) => {

@@ -1,6 +1,7 @@
 "use client";
 import { useState } from "react";
 import { useRouter } from "next/navigation";
+import { FcGoogle } from "react-icons/fc";
 
 const LoginPage = () => {
  const router = useRouter();
@@ -107,6 +108,23 @@ const LoginPage = () => {
             {isRegister ? "Log in" : "Sign up"}
           </button>
         </p>
+        <div className="relative my-4">
+  <div className="absolute inset-0 flex items-center">
+    <div className="w-full border-t border-gray-300" />
+  </div>
+  <div className="relative flex justify-center text-sm">
+    <span className="px-2 bg-white text-gray-500">or</span>
+  </div>
+</div>
+
+<button
+  type="button"
+  onClick={() => window.location.href = "http://localhost:8080/api/auth/google"}
+  className="w-full border border-gray-300 rounded-lg py-2 flex items-center justify-center gap-2 hover:bg-gray-200 hover:cursor-pointer transition"
+>
+  <FcGoogle className="w-5 h-5"/>
+  Sign in with Google
+</button>
       </div>
     </div>
   );
