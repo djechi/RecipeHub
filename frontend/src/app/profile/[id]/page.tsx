@@ -1,7 +1,7 @@
 "use client";
 import { useEffect, useState } from "react";
 import { useRouter, useParams } from "next/navigation";
-import { API_BASE, getStoredUser, isAdmin } from "@/lib/api";
+import { API_BASE, getStoredUser} from "@/lib/api";
 import RecipeCard from "@/components/RecipeCard";
 import Navbar from "@/components/Navbar";
 
