@@ -14,41 +14,43 @@ datasource db {
 }
 
 model User {
-  id                Int      @id @default(autoincrement())
-  username          String   @unique
-  email             String   @unique
-  passwordHash      String?   @map("password_hash")
-  googleId          String?   @unique @map("google_id")
+  id                Int           @id @default(autoincrement())
+  username          String        @unique
+  email             String        @unique
+  passwordHash      String?       @map("password_hash")
+  googleId          String?       @unique @map("google_id")
   bio               String?
-  cookingExperience String?  @map("cooking_experience")
-  avatarUrl         String?  @map("avatar_url")
-  role              String   @default("user")
-  active            Boolean  @default(true)
-  createdAt         DateTime @default(now()) @map("created_at")
+  cookingExperience String?       @map("cooking_experience")
+  avatarUrl         String?       @map("avatar_url")
+  role              String        @default("user")
+  active            Boolean       @default(true)
+  createdAt         DateTime      @default(now()) @map("created_at")
   recipes           Recipe[]
   recipeLikes       RecipeLike[]
   savedRecipes      SavedRecipe[]
   comments          Comment[]
+
   @@map("users")
 }
 
 model Recipe {
-  id          Int      @id @default(autoincrement())
-  userId      Int      @map("user_id")
-  title       String
-  description String
-  ingredients Json
-  steps       Json
-  cookTime    String?  @map("cook_time")
-  servingSize Int?     @map("serving_size")
-  category    String?
-  tags        String[] @default([])
-  imageUrl    String?  @map("image_url")
-  createdAt   DateTime @default(now()) @map("created_at")
-  user        User     @relation(fields: [userId], references: [id], onDelete: Cascade)
-  recipeLikes       RecipeLike[]
-  savedRecipes      SavedRecipe[]
-  comments          Comment[]
+  id           Int           @id @default(autoincrement())
+  userId       Int           @map("user_id")
+  title        String
+  description  String
+  ingredients  Json
+  steps        Json
+  cookTime     String?       @map("cook_time")
+  servingSize  Int?          @map("serving_size")
+  category     String?
+  tags         String[]      @default([])
+  imageUrl     String?       @map("image_url")
+  createdAt    DateTime      @default(now()) @map("created_at")
+  user         User          @relation(fields: [userId], references: [id], onDelete: Cascade)
+  recipeLikes  RecipeLike[]
+  savedRecipes SavedRecipe[]
+  comments     Comment[]
+
   @@map("recipes")
 }
 
@@ -85,11 +87,11 @@ model RecipeLike {
 }
 
 model SavedRecipe {
-  userId    Int      @map("user_id")
-  recipeId  Int      @map("recipe_id")
-  savedAt   DateTime @default(now()) @map("saved_at")
-  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
-  recipe    Recipe   @relation(fields: [recipeId], references: [id], onDelete: Cascade)
+  userId   Int      @map("user_id")
+  recipeId Int      @map("recipe_id")
+  savedAt  DateTime @default(now()) @map("saved_at")
+  user     User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  recipe   Recipe   @relation(fields: [recipeId], references: [id], onDelete: Cascade)
 
   @@id([userId, recipeId])
   @@map("saved_recipes")

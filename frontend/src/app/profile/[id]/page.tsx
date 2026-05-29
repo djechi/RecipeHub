@@ -1,8 +1,9 @@
 "use client";
 import { useEffect, useState } from "react";
-import Link from "next/link";
 import { useRouter, useParams } from "next/navigation";
-import { API_BASE, getStoredUser } from "@/lib/api";
+import { API_BASE, getStoredUser, isAdmin } from "@/lib/api";
+import RecipeCard from "@/components/RecipeCard";
+import Navbar from "@/components/Navbar";
 
 type Recipe = {
   id: number;
@@ -31,15 +32,23 @@ const ProfilePage = () => {
   const [currentUser] = useState(() => getStoredUser());
   const [profileUser, setProfileUser] = useState<ProfileUser | null>(null);
   const [recipes, setRecipes] = useState<Recipe[]>([]);
+  const [savedRecipes, setSavedRecipes] = useState<Recipe[]>([]);
+  const [likedRecipes, setLikedRecipes] = useState<Recipe[]>([]);
   const [loading, setLoading] = useState(true);
+  const [activeTab, setActiveTab] = useState<"recipes" | "saved" | "liked">(
+    "recipes",
+  );
+
+  // edit form state
   const [editing, setEditing] = useState(false);
   const [username, setUsername] = useState("");
+  const [avatarUrl, setAvatarUrl] = useState("");
   const [bio, setBio] = useState("");
   const [cookingExp, setCookingExp] = useState("");
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState("");
   const [success, setSuccess] = useState(false);
-  const [avatarUrl, setAvatarUrl] = useState("");
+
   const isOwner = currentUser?.id === profileId;
 
   useEffect(() => {
@@ -61,6 +70,24 @@ const ProfilePage = () => {
       .catch(() => {})
       .finally(() => setLoading(false));
   }, [currentUser, router, profileId]);
+
+  async function fetchSaved() {
+    const token = localStorage.getItem("token");
+    const res = await fetch(`${API_BASE}/api/profile/${profileId}/saved`, {
+      headers: { Authorization: `Bearer ${token}` },
+    });
+    const data = await res.json();
+    setSavedRecipes(data.recipes ?? []);
+  }
+
+  async function fetchLiked() {
+    const token = localStorage.getItem("token");
+    const res = await fetch(`${API_BASE}/api/profile/${profileId}/liked`, {
+      headers: { Authorization: `Bearer ${token}` },
+    });
+    const data = await res.json();
+    setLikedRecipes(data.recipes ?? []);
+  }
 
   async function handleSubmit(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault();
@@ -90,6 +117,7 @@ const ProfilePage = () => {
 
       const data = await res.json();
       if (!res.ok) throw new Error(data.error || "Failed to update profile");
+
       const storedUser = JSON.parse(localStorage.getItem("user") || "{}");
       localStorage.setItem(
         "user",
@@ -98,6 +126,7 @@ const ProfilePage = () => {
           username: data.user.username,
         }),
       );
+
       setProfileUser(data.user);
       setSuccess(true);
       setEditing(false);
@@ -127,30 +156,7 @@ const ProfilePage = () => {
 
   return (
     <div className="w-full min-h-screen bg-gray-50">
-      <div className="flex justify-between items-center px-8 py-4 bg-white shadow-sm">
-        <Link href="/feed" className="text-xl font-bold text-orange-500">
-          RecipeHub
-        </Link>
-        <div className="flex gap-3">
-          <Link
-            href="/recipes/new"
-            className="bg-orange-500 text-white rounded-lg px-4 py-2 font-semibold hover:bg-orange-600 transition"
-          >
-            + Create Recipe
-          </Link>
-          <button
-            onClick={() => {
-              localStorage.removeItem("token");
-              localStorage.removeItem("user");
-              router.push("/login");
-            }}
-            className="border border-gray-300 rounded-lg px-4 py-2 text-gray-600 hover:bg-gray-100 transition cursor-pointer"
-          >
-            Logout
-          </button>
-        </div>
-      </div>
-
+      <Navbar />
       <div className="max-w-3xl mx-auto px-4 py-8">
         <div className="bg-white rounded-xl shadow-sm p-6 mb-6">
           <div className="flex justify-between items-start">
@@ -159,7 +165,7 @@ const ProfilePage = () => {
                 <img
                   src={profileUser.avatarUrl}
                   alt={profileUser.username}
-                  className="h-20 w-20 rounded-full object-cover"
+                  className="w-16 h-16 rounded-full object-cover"
                 />
               ) : (
                 <div className="w-16 h-16 rounded-full bg-orange-200 flex items-center justify-center">
@@ -174,8 +180,11 @@ const ProfilePage = () => {
                   {profileUser.username}
                 </h1>
                 {profileUser.cookingExperience && (
-                  <p className="text-sm text-orange-500 mt-1">
-                    {profileUser.cookingExperience}
+                  <p className="text-sm font-bold text-gray-900 mt-1">
+                    Culinary Level:{" "}
+                    <span className="text-orange-500">
+                      {profileUser.cookingExperience}
+                    </span>
                   </p>
                 )}
                 {profileUser.bio && (
@@ -260,46 +269,101 @@ const ProfilePage = () => {
           )}
         </div>
 
-        <p className="text-xl font-semibold text-gray-900 mb-4">
-          Recipes by {profileUser.username}
-        </p>
-        {recipes.length === 0 ? (
-          <p className="text-gray-400">No recipes posted yet.</p>
-        ) : (
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-6">
-            {recipes.map((recipe) => (
-              <Link key={recipe.id} href={`/recipes/${recipe.id}`}>
-                <div className="bg-white rounded-xl shadow-sm hover:shadow-md transition cursor-pointer overflow-hidden">
-                  <div className="w-full h-44 bg-amber-600 flex items-center justify-center">
-                    {recipe.imageUrl ? (
-                      <img
-                        src={recipe.imageUrl}
-                        alt={recipe.title}
-                        className="object-cover w-full h-full"
-                      />
-                    ) : (
-                      <span className="text-white text-sm opacity-70">
-                        No image
-                      </span>
-                    )}
-                  </div>
-                  <div className="p-4">
-                    {recipe.category && (
-                      <span className="text-xs font-semibold text-orange-500 uppercase tracking-wide">
-                        {recipe.category}
-                      </span>
-                    )}
-                    <p className="font-bold text-gray-900 mt-1 text-lg leading-tight">
-                      {recipe.title}
-                    </p>
-                    <p className="text-sm text-gray-600 mt-2 line-clamp-2">
-                      {recipe.description}
-                    </p>
-                  </div>
-                </div>
-              </Link>
-            ))}
-          </div>
+        <div className="flex flex-row gap-5 mb-6">
+          <button
+            type="button"
+            onClick={() => setActiveTab("recipes")}
+            className={`text-xl hover:cursor-pointer transition ${
+              activeTab === "recipes"
+                ? "text-orange-500 border-b-2 border-orange-500"
+                : "text-gray-400 hover:text-gray-600"
+            }`}
+          >
+            Recipes
+          </button>
+          {isOwner && (
+            <>
+              <button
+                type="button"
+                onClick={() => {
+                  setActiveTab("saved");
+                  fetchSaved();
+                }}
+                className={`text-xl hover:cursor-pointer transition ${
+                  activeTab === "saved"
+                    ? "text-orange-500 border-b-2 border-orange-500"
+                    : "text-gray-400 hover:text-gray-600"
+                }`}
+              >
+                Saved
+              </button>
+              <button
+                type="button"
+                onClick={() => {
+                  setActiveTab("liked");
+                  fetchLiked();
+                }}
+                className={`text-xl hover:cursor-pointer transition ${
+                  activeTab === "liked"
+                    ? "text-orange-500 border-b-2 border-orange-500"
+                    : "text-gray-400 hover:text-gray-600"
+                }`}
+              >
+                Liked
+              </button>
+            </>
+          )}
+        </div>
+
+        {activeTab === "recipes" && (
+          <>
+            <p className="text-xl font-semibold text-gray-900 mb-4">
+              Recipes by {profileUser.username}
+            </p>
+            {recipes.length === 0 ? (
+              <p className="text-gray-400">No recipes posted yet.</p>
+            ) : (
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-6">
+                {recipes.map((recipe) => (
+                  <RecipeCard key={recipe.id} recipe={recipe} />
+                ))}
+              </div>
+            )}
+          </>
+        )}
+
+        {activeTab === "saved" && (
+          <>
+            <p className="text-xl font-semibold text-gray-900 mb-4">
+              Saved Recipes
+            </p>
+            {savedRecipes.length === 0 ? (
+              <p className="text-gray-400">No saved recipes yet.</p>
+            ) : (
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-6">
+                {savedRecipes.map((recipe) => (
+                  <RecipeCard key={recipe.id} recipe={recipe} />
+                ))}
+              </div>
+            )}
+          </>
+        )}
+
+        {activeTab === "liked" && (
+          <>
+            <p className="text-xl font-semibold text-gray-900 mb-4">
+              Liked Recipes
+            </p>
+            {likedRecipes.length === 0 ? (
+              <p className="text-gray-400">No liked recipes yet.</p>
+            ) : (
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-6">
+                {likedRecipes.map((recipe) => (
+                  <RecipeCard key={recipe.id} recipe={recipe} />
+                ))}
+              </div>
+            )}
+          </>
         )}
       </div>
     </div>

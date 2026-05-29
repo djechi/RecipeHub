@@ -25,15 +25,17 @@ export default function LikeDislikeButtons({
     userHasLiked: false,
     userHasDisliked: false,
   });
+
   const [loading, setLoading] = useState(false);
+  const [saved, setSaved] = useState(false);
+  const [saveLoading, setSaveLoading] = useState(false);
 
   const fetchLikes = useCallback(async () => {
+    if (!recipeId || recipeId <= 0) return;
     const res = await fetch(`${API_BASE}/api/recipes/${recipeId}/likes`, {
       headers: authHeaders(),
     });
-
     if (!res.ok) return;
-
     const data = await res.json();
     setLikes({
       likeCount: data.likeCount,
@@ -43,28 +45,53 @@ export default function LikeDislikeButtons({
     });
   }, [recipeId]);
 
+  const fetchSaved = useCallback(async () => {
+    if (!isLoggedIn || !recipeId) return;
+    const res = await fetch(
+      `${API_BASE}/api/recipes/${recipeId}/saved-status`,
+      {
+        headers: authHeaders(),
+      },
+    );
+    if (!res.ok) return;
+    const data = await res.json();
+    setSaved(data.isSaved);
+  }, [recipeId, isLoggedIn]);
+
   useEffect(() => {
     fetchLikes();
-  }, [fetchLikes]);
+    fetchSaved();
+  }, [fetchLikes, fetchSaved]);
 
   async function toggle(type: "like" | "dislike") {
     if (!isLoggedIn || !getStoredToken()) return;
 
     setLoading(true);
     try {
-      const res = await fetch(
-        `${API_BASE}/api/recipes/${recipeId}/${type}`,
-        {
-          method: "POST",
-          headers: authHeaders(),
-        }
-      );
+      const res = await fetch(`${API_BASE}/api/recipes/${recipeId}/${type}`, {
+        method: "POST",
+        headers: authHeaders(),
+      });
 
       if (res.ok) {
         await fetchLikes();
       }
     } finally {
       setLoading(false);
+    }
+  }
+
+  async function toggleSave() {
+    if (!isLoggedIn || !getStoredToken()) return;
+    setSaveLoading(true);
+    try {
+      const res = await fetch(`${API_BASE}/api/recipes/${recipeId}/save`, {
+        method: saved ? "DELETE" : "POST",
+        headers: authHeaders(),
+      });
+      if (res.ok) setSaved(!saved);
+    } finally {
+      setSaveLoading(false);
     }
   }
 
@@ -98,6 +125,20 @@ export default function LikeDislikeButtons({
       >
         <span>👎</span>
         <span>{likes.dislikeCount}</span>
+      </button>
+
+      <button
+        type="button"
+        disabled={!isLoggedIn || saveLoading}
+        onClick={toggleSave}
+        className={`flex items-center gap-2 px-4 py-2 rounded-lg border font-medium transition cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed ${
+          saved
+            ? "bg-blue-500 text-white border-blue-500"
+            : "border-gray-300 hover:border-blue-500 hover:text-blue-500"
+        }`}
+      >
+        <span>💾</span>
+        <span>{saved ? "Saved" : "Save"}</span>
       </button>
       {!isLoggedIn && (
         <p className="text-sm text-gray-500">Log in to like or dislike</p>
