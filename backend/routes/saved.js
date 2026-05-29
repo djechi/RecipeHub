@@ -65,4 +65,20 @@ router.delete("/:id/save", verifyToken, async (req, res) => {
   }
 });
 
+router.get("/:id/saved-status", verifyToken, async (req, res) => {
+  const userId = req.user.id;
+  const recipeId = getRecipeId(req, res);
+  if (recipeId === null) return;
+
+  try {
+    const saved = await prisma.savedRecipe.findUnique({
+      where: { userId_recipeId: { userId, recipeId } },
+    });
+    return res.json({ isSaved: Boolean(saved) });
+  } catch (err) {
+    console.error(err);
+    return res.status(500).json({ error: "Failed to check saved status" });
+  }
+});
+
 module.exports = router;
