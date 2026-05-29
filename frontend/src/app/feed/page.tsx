@@ -46,7 +46,10 @@ const FeedPage = () => {
       <div className="flex justify-between items-center px-8 py-4 bg-white shadow-sm">
         <p className="text-xl font-bold text-orange-500">RecipeHub</p>
         <p className="text-gray-600">
-          Welcome, <span className="font-semibold">{user?.username}</span>
+          Welcome, {" "}
+          <Link href={`/profile/${user?.id}`}>
+          <span className="font-semibold hover:cursor-pointer hover:underline">{ user?.username }</span>
+          </Link>
         </p>
         <div className="flex gap-3">
           {isAdmin(user) && (

@@ -145,7 +145,7 @@ export default function RecipeDetailPage() {
           )}
 
           <h1 className="text-3xl font-bold text-gray-900">{recipe.title}</h1>
-          <p className="text-orange-600 font-medium mt-1">
+          <p className="text-orange-600 font-medium mt-1 hover:cursor-pointer">
             by {recipe.user.username}
           </p>
 

@@ -138,9 +138,11 @@ export default function RecipeDetailPage() {
             )}
           </div>
 
+          <Link href={`/profile/${recipe.user.id}`}>
           <p className="text-gray-500 text-sm mt-1">
-            by <span className="font-semibold text-gray-700">{recipe.user.username}</span>
+            by <span className="font-semibold text-gray-700 hover:underline">{recipe.user.username}</span>
           </p>
+          </Link>
 
           {/* Tags + category */}
           <div className="flex flex-wrap gap-2 mt-3">
