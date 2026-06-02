@@ -1,4 +1,5 @@
 import Link from "next/link";
+import RecipeStatsBar from "@/components/RecipeStatsBar";
 
 type Recipe = {
   id: number;
@@ -6,40 +7,53 @@ type Recipe = {
   description: string;
   category: string | null;
   imageUrl: string | null;
+  ingredients?: unknown;
+  cookTime?: string | null;
+  servingSize?: number | null;
   createdAt: string;
   user: { id: number; username: string; avatarUrl: string | null };
 };
 
 export default function RecipeCard({ recipe }: { recipe: Recipe }) {
   return (
-    <Link href={`/recipes/${recipe.id}`}>
-      <div className="bg-white rounded-xl shadow-sm hover:shadow-md transition cursor-pointer overflow-hidden">
-        <div className="w-full h-44 bg-amber-600 flex items-center justify-center">
+    <Link href={`/recipes/${recipe.id}`} className="block group">
+      <div className="card-surface overflow-hidden h-full">
+        <div className="relative aspect-[4/3] bg-[var(--bg-elevated)] overflow-hidden">
           {recipe.imageUrl ? (
             <img
               src={recipe.imageUrl}
               alt={recipe.title}
-              className="object-cover w-full h-full"
+              className="object-cover w-full h-full group-hover:scale-105 transition duration-500"
             />
           ) : (
-            <span className="text-white text-sm opacity-70">No image</span>
+            <div className="w-full h-full flex items-center justify-center text-4xl opacity-30">
+              🍽️
+            </div>
           )}
-        </div>
-        <div className="p-4">
           {recipe.category && (
-            <span className="text-xs font-semibold text-orange-500 uppercase tracking-wide">
+            <span className="absolute top-3 left-3 stat-pill stat-pill-serving text-[10px]">
               {recipe.category}
             </span>
           )}
-          <p className="font-bold text-gray-900 mt-1 text-lg leading-tight">
+        </div>
+        <div className="p-4">
+          <p className="font-display font-semibold text-lg leading-tight group-hover:text-[var(--accent)] transition">
             {recipe.title}
           </p>
-          <p className="text-sm text-gray-500 mt-1">
+          <p className="text-xs text-[var(--text-muted)] mt-1">
             by {recipe.user.username}
           </p>
-          <p className="text-sm text-gray-600 mt-2 line-clamp-2">
+          <p className="text-sm text-[var(--text-secondary)] mt-2 line-clamp-2">
             {recipe.description}
           </p>
+          {recipe.ingredients != null && (
+            <RecipeStatsBar
+              ingredients={recipe.ingredients}
+              servingSize={recipe.servingSize}
+              cookTime={recipe.cookTime}
+              compact
+            />
+          )}
         </div>
       </div>
     </Link>

@@ -1,6 +1,7 @@
 "use client";
 
 import { API_BASE, authHeaders, isAdmin, type AuthUser } from "@/lib/api";
+import { timeAgo } from "@/lib/recipeUtils";
 
 export type Comment = {
   id: number;
@@ -16,13 +17,6 @@ type CommentListProps = {
   onDeleted: (commentId: number) => void;
 };
 
-function formatTimestamp(iso: string) {
-  return new Date(iso).toLocaleString(undefined, {
-    dateStyle: "medium",
-    timeStyle: "short",
-  });
-}
-
 export default function CommentList({
   comments,
   currentUser,
@@ -33,20 +27,18 @@ export default function CommentList({
       method: "DELETE",
       headers: authHeaders(),
     });
-
     if (!res.ok) {
       const data = await res.json().catch(() => ({}));
       alert(data.error || "Failed to delete comment");
       return;
     }
-
     onDeleted(commentId);
   }
 
   if (comments.length === 0) {
     return (
-      <p className="text-gray-500 text-sm py-4 text-center">
-        No comments yet. Be the first to share your thoughts!
+      <p className="text-[var(--text-muted)] text-sm py-6 text-center">
+        No comments yet — start the conversation!
       </p>
     );
   }
@@ -61,28 +53,28 @@ export default function CommentList({
         return (
           <li
             key={comment.id}
-            className="border border-gray-200 rounded-lg p-4 bg-gray-50"
+            className="p-4 rounded-xl bg-[var(--bg-elevated)] border border-[var(--border)]"
           >
             <div className="flex justify-between items-start gap-2">
               <div>
-                <p className="font-semibold text-orange-600">
+                <p className="font-semibold text-[var(--accent)] text-sm">
                   {comment.username}
                 </p>
-                <p className="text-xs text-gray-500 mt-0.5">
-                  {formatTimestamp(comment.createdAt)}
+                <p className="text-xs text-[var(--text-muted)]">
+                  {timeAgo(comment.createdAt)}
                 </p>
               </div>
               {canDelete && (
                 <button
                   type="button"
                   onClick={() => handleDelete(comment.id)}
-                  className="text-xs text-red-500 hover:underline cursor-pointer shrink-0"
+                  className="text-xs text-red-400 hover:underline cursor-pointer"
                 >
                   Delete
                 </button>
               )}
             </div>
-            <p className="mt-2 text-gray-800 whitespace-pre-wrap">
+            <p className="mt-2 text-[var(--text-secondary)] text-sm whitespace-pre-wrap leading-relaxed">
               {comment.body}
             </p>
           </li>

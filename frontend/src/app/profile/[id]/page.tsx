@@ -3,7 +3,7 @@ import { useEffect, useState } from "react";
 import { useRouter, useParams } from "next/navigation";
 import { API_BASE, getStoredUser} from "@/lib/api";
 import RecipeCard from "@/components/RecipeCard";
-import Navbar from "@/components/Navbar";
+import AppShell from "@/components/AppShell";
 
 type Recipe = {
   id: number;
@@ -11,6 +11,9 @@ type Recipe = {
   description: string;
   category: string | null;
   imageUrl: string | null;
+  ingredients?: unknown;
+  cookTime?: string | null;
+  servingSize?: number | null;
   createdAt: string;
   user: { id: number; username: string; avatarUrl: string | null };
 };
@@ -140,25 +143,28 @@ const ProfilePage = () => {
 
   if (loading) {
     return (
-      <div className="min-h-screen flex items-center justify-center">
-        <p className="text-gray-400">Loading profile...</p>
-      </div>
+      <AppShell>
+        <div className="flex items-center justify-center min-h-[60vh]">
+          <p className="text-[var(--text-muted)]">Loading profile…</p>
+        </div>
+      </AppShell>
     );
   }
 
   if (!profileUser) {
     return (
-      <div className="min-h-screen flex items-center justify-center">
-        <p className="text-red-500">User not found</p>
-      </div>
+      <AppShell>
+        <div className="flex items-center justify-center min-h-[60vh]">
+          <p className="text-red-400">User not found</p>
+        </div>
+      </AppShell>
     );
   }
 
   return (
-    <div className="w-full min-h-screen bg-gray-50">
-      <Navbar />
-      <div className="max-w-3xl mx-auto px-4 py-8">
-        <div className="bg-white rounded-xl shadow-sm p-6 mb-6">
+    <AppShell>
+      <div className="max-w-4xl mx-auto px-4 py-6 lg:py-8">
+        <div className="card-surface p-6 mb-6">
           <div className="flex justify-between items-start">
             <div className="flex items-center gap-4">
               {profileUser.avatarUrl ? (
@@ -168,27 +174,27 @@ const ProfilePage = () => {
                   className="w-16 h-16 rounded-full object-cover"
                 />
               ) : (
-                <div className="w-16 h-16 rounded-full bg-orange-200 flex items-center justify-center">
-                  <span className="text-orange-600 text-xl font-bold">
+                <div className="w-16 h-16 rounded-full bg-[var(--accent-soft)] flex items-center justify-center">
+                  <span className="text-[var(--accent)] text-xl font-bold">
                     {profileUser.username[0].toUpperCase()}
                   </span>
                 </div>
               )}
 
               <div>
-                <h1 className="text-2xl font-bold text-gray-900">
+                <h1 className="font-display text-2xl font-bold">
                   {profileUser.username}
                 </h1>
                 {profileUser.cookingExperience && (
-                  <p className="text-sm font-bold text-gray-900 mt-1">
-                    Culinary Level:{" "}
-                    <span className="text-orange-500">
+                  <p className="text-sm mt-1 text-[var(--text-secondary)]">
+                    Culinary level:{" "}
+                    <span className="text-[var(--accent)] font-semibold">
                       {profileUser.cookingExperience}
                     </span>
                   </p>
                 )}
                 {profileUser.bio && (
-                  <p className="text-gray-600 mt-2">{profileUser.bio}</p>
+                  <p className="text-[var(--text-secondary)] mt-2">{profileUser.bio}</p>
                 )}
               </div>
             </div>
@@ -196,7 +202,7 @@ const ProfilePage = () => {
             {isOwner && !editing && (
               <button
                 onClick={() => setEditing(true)}
-                className="border border-gray-300 rounded-lg px-4 py-2 text-gray-600 hover:bg-gray-100 transition cursor-pointer text-sm"
+                className="btn-ghost text-sm px-4 py-2 cursor-pointer"
               >
                 Edit Profile
               </button>
@@ -210,21 +216,21 @@ const ProfilePage = () => {
                 value={username}
                 onChange={(e) => setUsername(e.target.value)}
                 placeholder="Username"
-                className="border border-gray-300 rounded-lg px-4 py-2 focus:outline-none focus:ring-2 focus:ring-orange-500"
+                className="input-field"
               />
               <input
                 type="text"
                 value={avatarUrl}
                 onChange={(e) => setAvatarUrl(e.target.value)}
                 placeholder="Avatar image URL"
-                className="border border-gray-300 rounded-lg px-4 py-2 focus:outline-none focus:ring-2 focus:ring-orange-500"
+                className="input-field"
               />
               <textarea
                 value={bio}
                 onChange={(e) => setBio(e.target.value)}
                 rows={3}
                 placeholder="Tell us about yourself…"
-                className="border border-gray-300 rounded-lg px-4 py-2 focus:outline-none focus:ring-2 focus:ring-orange-500 resize-none"
+                className="input-field resize-none"
               />
               <div className="flex flex-col gap-2">
                 {["Novice", "Advanced", "Proficient", "Expert"].map((level) => (
@@ -253,14 +259,14 @@ const ProfilePage = () => {
                 <button
                   type="submit"
                   disabled={submitting}
-                  className="bg-orange-500 text-white rounded-lg py-2 px-6 font-semibold hover:bg-orange-600 transition disabled:opacity-50"
+                  className="btn-primary py-2 px-6 disabled:opacity-50 cursor-pointer"
                 >
                   {submitting ? "Saving..." : "Save"}
                 </button>
                 <button
                   type="button"
                   onClick={() => setEditing(false)}
-                  className="border border-gray-300 rounded-lg py-2 px-6 text-gray-600 hover:bg-gray-100 transition"
+                  className="btn-ghost py-2 px-6 cursor-pointer"
                 >
                   Cancel
                 </button>
@@ -273,10 +279,10 @@ const ProfilePage = () => {
           <button
             type="button"
             onClick={() => setActiveTab("recipes")}
-            className={`text-xl hover:cursor-pointer transition ${
+            className={`text-lg font-semibold pb-2 border-b-2 transition cursor-pointer ${
               activeTab === "recipes"
-                ? "text-orange-500 border-b-2 border-orange-500"
-                : "text-gray-400 hover:text-gray-600"
+                ? "text-[var(--accent)] border-[var(--accent)]"
+                : "text-[var(--text-muted)] border-transparent hover:text-[var(--text-primary)]"
             }`}
           >
             Recipes
@@ -289,10 +295,10 @@ const ProfilePage = () => {
                   setActiveTab("saved");
                   fetchSaved();
                 }}
-                className={`text-xl hover:cursor-pointer transition ${
+                className={`text-lg font-semibold pb-2 border-b-2 transition cursor-pointer ${
                   activeTab === "saved"
-                    ? "text-orange-500 border-b-2 border-orange-500"
-                    : "text-gray-400 hover:text-gray-600"
+                    ? "text-[var(--accent)] border-[var(--accent)]"
+                    : "text-[var(--text-muted)] border-transparent hover:text-[var(--text-primary)]"
                 }`}
               >
                 Saved
@@ -303,10 +309,10 @@ const ProfilePage = () => {
                   setActiveTab("liked");
                   fetchLiked();
                 }}
-                className={`text-xl hover:cursor-pointer transition ${
+                className={`text-lg font-semibold pb-2 border-b-2 transition cursor-pointer ${
                   activeTab === "liked"
-                    ? "text-orange-500 border-b-2 border-orange-500"
-                    : "text-gray-400 hover:text-gray-600"
+                    ? "text-[var(--accent)] border-[var(--accent)]"
+                    : "text-[var(--text-muted)] border-transparent hover:text-[var(--text-primary)]"
                 }`}
               >
                 Liked
@@ -317,11 +323,11 @@ const ProfilePage = () => {
 
         {activeTab === "recipes" && (
           <>
-            <p className="text-xl font-semibold text-gray-900 mb-4">
+            <p className="font-display text-xl font-semibold mb-4">
               Recipes by {profileUser.username}
             </p>
             {recipes.length === 0 ? (
-              <p className="text-gray-400">No recipes posted yet.</p>
+              <p className="text-[var(--text-muted)]">No recipes posted yet.</p>
             ) : (
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-6">
                 {recipes.map((recipe) => (
@@ -334,11 +340,11 @@ const ProfilePage = () => {
 
         {activeTab === "saved" && (
           <>
-            <p className="text-xl font-semibold text-gray-900 mb-4">
+            <p className="font-display text-xl font-semibold mb-4">
               Saved Recipes
             </p>
             {savedRecipes.length === 0 ? (
-              <p className="text-gray-400">No saved recipes yet.</p>
+              <p className="text-[var(--text-muted)]">No saved recipes yet.</p>
             ) : (
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-6">
                 {savedRecipes.map((recipe) => (
@@ -351,11 +357,11 @@ const ProfilePage = () => {
 
         {activeTab === "liked" && (
           <>
-            <p className="text-xl font-semibold text-gray-900 mb-4">
+            <p className="font-display text-xl font-semibold mb-4">
               Liked Recipes
             </p>
             {likedRecipes.length === 0 ? (
-              <p className="text-gray-400">No liked recipes yet.</p>
+              <p className="text-[var(--text-muted)]">No liked recipes yet.</p>
             ) : (
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-6">
                 {likedRecipes.map((recipe) => (
@@ -366,7 +372,7 @@ const ProfilePage = () => {
           </>
         )}
       </div>
-    </div>
+    </AppShell>
   );
 };
 

@@ -1,26 +1,279 @@
 @import "tailwindcss";
 
 :root {
-  --background: #ffffff;
-  --foreground: #000000;
+  --bg-base: #121614;
+  --bg-elevated: #1a211c;
+  --bg-card: #222b26;
+  --bg-card-hover: #2a3530;
+  --bg-input: #151a17;
+  --border: rgba(237, 233, 227, 0.08);
+  --border-strong: rgba(237, 233, 227, 0.14);
+  --text-primary: #ede9e3;
+  --text-secondary: #a8b5ad;
+  --text-muted: #6d7a72;
+  --accent: #5a9b7a;
+  --accent-soft: rgba(90, 155, 122, 0.18);
+  --accent-hover: #6db38f;
+  --warm: #d4a054;
+  --warm-soft: rgba(212, 160, 84, 0.15);
+  --nutrition: #7ec99a;
+  --nutrition-soft: rgba(126, 201, 154, 0.14);
+  --sky: #6ba3c7;
+  --sky-soft: rgba(107, 163, 199, 0.14);
+  --berry: #c47b8a;
+  --gradient-hero: linear-gradient(135deg, #5a9b7a 0%, #d4a054 55%, #6ba3c7 100%);
+  --gradient-card: linear-gradient(
+    160deg,
+    rgba(90, 155, 122, 0.1) 0%,
+    rgba(212, 160, 84, 0.06) 100%
+  );
+  --shadow-glow: 0 0 36px rgba(90, 155, 122, 0.2);
+  --radius: 14px;
+  --radius-lg: 20px;
+
+  /* Legacy aliases so existing components keep working */
+  --mint: var(--nutrition);
+  --mint-soft: var(--nutrition-soft);
+  --gold: var(--warm);
+  --gold-soft: var(--warm-soft);
+  --violet: var(--sky);
 }
 
 @theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
+  --color-background: var(--bg-base);
+  --color-foreground: var(--text-primary);
+  --font-sans: var(--font-outfit);
+  --font-display: var(--font-fraunces);
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #ffffff;
-    --foreground: #000000;
-  }
+* {
+  box-sizing: border-box;
+}
+
+html {
+  scroll-behavior: smooth;
 }
 
 body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  background: var(--bg-base);
+  color: var(--text-primary);
+  font-family: var(--font-outfit), system-ui, sans-serif;
+  min-height: 100vh;
+}
+
+body::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  background:
+    radial-gradient(ellipse 70% 45% at 15% -5%, rgba(90, 155, 122, 0.14), transparent),
+    radial-gradient(ellipse 55% 35% at 95% 5%, rgba(212, 160, 84, 0.1), transparent),
+    radial-gradient(ellipse 45% 30% at 50% 100%, rgba(107, 163, 199, 0.07), transparent);
+  pointer-events: none;
+  z-index: 0;
+}
+
+.font-display {
+  font-family: var(--font-fraunces), Georgia, serif;
+}
+
+.glass {
+  background: rgba(34, 43, 38, 0.82);
+  backdrop-filter: blur(16px);
+  border: 1px solid var(--border);
+}
+
+.card-surface {
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  transition: border-color 0.2s, background 0.2s, box-shadow 0.2s;
+}
+
+.card-surface:hover {
+  border-color: var(--border-strong);
+  background: var(--bg-card-hover);
+}
+
+.btn-primary {
+  background: var(--accent);
+  color: #0f1411;
+  font-weight: 600;
+  border-radius: 12px;
+  transition: background 0.2s, transform 0.15s, box-shadow 0.2s;
+}
+
+.btn-primary:hover:not(:disabled) {
+  background: var(--accent-hover);
+  box-shadow: var(--shadow-glow);
+}
+
+.btn-primary:active:not(:disabled) {
+  transform: scale(0.98);
+}
+
+.btn-primary:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.btn-ghost {
+  background: transparent;
+  color: var(--text-secondary);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  font-weight: 500;
+  transition: all 0.2s;
+}
+
+.btn-ghost:hover {
+  color: var(--text-primary);
+  border-color: var(--border-strong);
+  background: rgba(255, 255, 255, 0.04);
+}
+
+.input-field {
+  background: var(--bg-input);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  color: var(--text-primary);
+  padding: 0.625rem 1rem;
+  width: 100%;
+  transition: border-color 0.2s, box-shadow 0.2s;
+}
+
+.input-field::placeholder {
+  color: var(--text-muted);
+}
+
+.input-field:focus {
+  outline: none;
+  border-color: var(--accent);
+  box-shadow: 0 0 0 3px var(--accent-soft);
+}
+
+.search-bar {
+  display: flex;
+  align-items: center;
+  gap: 0.625rem;
+  background: var(--bg-input);
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  padding: 0.5rem 1rem;
+  transition: border-color 0.2s, box-shadow 0.2s;
+}
+
+.search-bar:focus-within {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 3px var(--accent-soft);
+}
+
+.search-bar-icon {
+  width: 1.125rem;
+  height: 1.125rem;
+  color: var(--text-muted);
+  flex-shrink: 0;
+}
+
+.search-bar-input {
+  flex: 1;
+  min-width: 0;
+  background: transparent;
+  border: none;
+  color: var(--text-primary);
+  font-size: 0.875rem;
+  padding: 0.125rem 0;
+}
+
+.search-bar-input::placeholder {
+  color: var(--text-muted);
+}
+
+.search-bar-input:focus {
+  outline: none;
+}
+
+.search-bar-input::-webkit-search-cancel-button,
+.search-bar-input::-webkit-search-decoration {
+  display: none;
+}
+
+.search-bar-clear {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--text-muted);
+  padding: 0.125rem;
+  border-radius: 999px;
+  cursor: pointer;
+  transition: color 0.2s, background 0.2s;
+}
+
+.search-bar-clear:hover {
+  color: var(--text-primary);
+  background: rgba(255, 255, 255, 0.08);
+}
+
+.stat-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  padding: 0.25rem 0.65rem;
+  border-radius: 999px;
+  font-size: 0.75rem;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+}
+
+.stat-pill-price {
+  background: var(--warm-soft);
+  color: var(--warm);
+}
+
+.stat-pill-macro {
+  background: var(--nutrition-soft);
+  color: var(--nutrition);
+}
+
+.stat-pill-serving {
+  background: var(--accent-soft);
+  color: var(--accent-hover);
+}
+
+.stat-pill-time {
+  background: var(--sky-soft);
+  color: var(--sky);
+}
+
+.nutrition-panel {
+  background: var(--gradient-card), var(--bg-card);
+  border-color: rgba(90, 155, 122, 0.25);
+}
+
+.scrollbar-thin::-webkit-scrollbar {
+  width: 6px;
+}
+
+.scrollbar-thin::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+.scrollbar-thin::-webkit-scrollbar-thumb {
+  background: var(--border-strong);
+  border-radius: 3px;
+}
+
+@keyframes fade-up {
+  from {
+    opacity: 0;
+    transform: translateY(12px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.animate-fade-up {
+  animation: fade-up 0.4s ease-out forwards;
 }
