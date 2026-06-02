@@ -32,11 +32,10 @@ export default function CommentInput({
           method: "POST",
           headers: authHeaders(),
           body: JSON.stringify({ text: trimmed }),
-        }
+        },
       );
 
       const data = await res.json();
-
       if (!res.ok) {
         setError(data.error || "Failed to post comment");
         return;
@@ -56,18 +55,18 @@ export default function CommentInput({
       <textarea
         value={text}
         onChange={(e) => setText(e.target.value)}
-        placeholder="Write a comment..."
+        placeholder="Share your thoughts…"
         rows={3}
-        className="border border-gray-300 rounded-lg px-4 py-2 resize-none focus:outline-none focus:ring-2 focus:ring-orange-500"
+        className="input-field resize-none"
         required
       />
-      {error && <p className="text-red-500 text-sm">{error}</p>}
+      {error && <p className="text-red-400 text-sm">{error}</p>}
       <button
         type="submit"
         disabled={loading || !text.trim()}
-        className="self-end bg-orange-500 text-white px-4 py-2 rounded-lg font-semibold hover:bg-orange-600 transition disabled:opacity-50 cursor-pointer"
+        className="self-end btn-primary px-5 py-2 text-sm cursor-pointer"
       >
-        {loading ? "Posting..." : "Post comment"}
+        {loading ? "Posting…" : "Post comment"}
       </button>
     </form>
   );

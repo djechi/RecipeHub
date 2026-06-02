@@ -5,6 +5,67 @@ const verifyToken = require("../middleware/verifyToken");
 
 const router = express.Router();
 
+function normalizeIngredientNames(ingredients) {
+  if (!Array.isArray(ingredients)) return [];
+  return ingredients.map((item) => {
+    if (typeof item === "string") return item.trim().toLowerCase();
+    if (item && typeof item === "object" && item.name) {
+      return String(item.name).trim().toLowerCase();
+    }
+    return String(item).trim().toLowerCase();
+  }).filter(Boolean);
+}
+
+function recipeMatchesPantry(recipeIngredients, pantryNames) {
+  if (!recipeIngredients.length || !pantryNames.length) return false;
+  return recipeIngredients.every((ri) =>
+    pantryNames.some((p) => ri.includes(p) || p.includes(ri)),
+  );
+}
+
+// GET /api/recipes/match?ingredients=chicken,rice
+router.get("/match", async (req, res) => {
+  const pantryNames = (req.query.ingredients || "")
+    .split(",")
+    .map((s) => s.trim().toLowerCase())
+    .filter(Boolean);
+
+  if (pantryNames.length === 0) {
+    return res.json({ recipes: [] });
+  }
+
+  try {
+    const recipes = await prisma.recipe.findMany({
+      orderBy: { createdAt: "desc" },
+      include: {
+        user: { select: { id: true, username: true, avatarUrl: true } },
+      },
+    });
+
+    const matched = recipes
+      .map((recipe) => {
+        const names = normalizeIngredientNames(recipe.ingredients);
+        const canMake = recipeMatchesPantry(names, pantryNames);
+        const matchedCount = names.filter((n) =>
+          pantryNames.some((p) => n.includes(p) || p.includes(n)),
+        ).length;
+        const score =
+          names.length > 0 ? Math.round((matchedCount / names.length) * 100) : 0;
+        return { ...recipe, canMake, matchScore: score };
+      })
+      .filter((r) => r.matchScore > 0)
+      .sort((a, b) => {
+        if (a.canMake !== b.canMake) return a.canMake ? -1 : 1;
+        return b.matchScore - a.matchScore;
+      });
+
+    return res.json({ recipes: matched });
+  } catch (err) {
+    console.error(err);
+    return res.status(500).json({ error: "Failed to match recipes" });
+  }
+});
+
 // POST /api/recipes - create a recipe
 router.post("/", verifyToken, async (req, res) => {
   const {
@@ -62,13 +123,25 @@ router.get("/", async (req, res) => {
         orderBy: { createdAt: "desc" },
         include: {
           user: { select: { id: true, username: true, avatarUrl: true } },
+          _count: {
+            select: {
+              comments: true,
+              recipeLikes: { where: { type: "like" } },
+            },
+          },
         },
       }),
       prisma.recipe.count(),
     ]);
 
+    const enriched = recipes.map(({ _count, ...r }) => ({
+      ...r,
+      likeCount: _count?.recipeLikes ?? 0,
+      commentCount: _count?.comments ?? 0,
+    }));
+
     return res.json({
-      recipes,
+      recipes: enriched,
       pagination: {
         page,
         limit,
