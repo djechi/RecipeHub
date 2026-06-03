@@ -114,7 +114,6 @@ export default function SpoonacularRecipePage() {
     );
   }
 
-  const servings = recipe.servingSize && recipe.servingSize > 0 ? recipe.servingSize : 1;
   const n = recipe.nutrition;
 
   return (
@@ -194,24 +193,24 @@ export default function SpoonacularRecipePage() {
                 </div>
                 <div>
                   <p className="text-[10px] uppercase tracking-wider text-[var(--text-muted)]">
-                    Calories
+                    Cal / serving
                   </p>
                   <p className="text-lg font-bold text-[var(--mint)]">
-                    {formatMacro(n.calories / servings, "")}
+                    {formatMacro(n.calories, "")}
                   </p>
                 </div>
                 <div>
                   <p className="text-[10px] uppercase tracking-wider text-[var(--text-muted)]">
                     Protein
                   </p>
-                  <p className="text-lg font-bold">{formatMacro(n.protein / servings)}</p>
+                  <p className="text-lg font-bold">{formatMacro(n.protein)}</p>
                 </div>
                 <div>
                   <p className="text-[10px] uppercase tracking-wider text-[var(--text-muted)]">
                     Carbs / Fat
                   </p>
                   <p className="text-sm font-semibold mt-1">
-                    {formatMacro(n.carbs / servings)} / {formatMacro(n.fat / servings)}
+                    {formatMacro(n.carbs)} / {formatMacro(n.fat)}
                   </p>
                 </div>
               </div>
