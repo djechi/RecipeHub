@@ -46,15 +46,15 @@ export default function AppShell({ children }: { children: React.ReactNode }) {
   return (
     <div className="min-h-screen flex">
       {/* Desktop sidebar */}
-      <aside className="hidden lg:flex flex-col w-[72px] xl:w-56 shrink-0 glass border-r border-[var(--border)] fixed left-0 top-0 bottom-0 z-40">
+      <aside className="hidden lg:flex flex-col w-56 shrink-0 glass border-r border-[var(--border)] fixed left-0 top-0 bottom-0 z-40">
         <Link
           href="/feed"
-          className="flex items-center gap-2 px-4 xl:px-5 py-5 border-b border-[var(--border)]"
+          className="flex items-center gap-2 px-5 py-5 border-b border-[var(--border)]"
         >
-          <span className="w-9 h-9 rounded-xl bg-[var(--gradient-hero)] flex items-center justify-center text-lg shrink-0">
-            ðŸ³
+          <span className="w-9 h-9 rounded-xl bg-[var(--gradient-hero)] flex items-center justify-center text-xl shrink-0">
+            🍳
           </span>
-          <span className="font-display font-semibold text-lg hidden xl:block bg-[var(--gradient-hero)] bg-clip-text text-transparent">
+          <span className="font-display font-semibold text-lg">
             RecipeHub
           </span>
         </Link>
@@ -75,7 +75,7 @@ export default function AppShell({ children }: { children: React.ReactNode }) {
                 }`}
               >
                 <Icon className="w-5 h-5 shrink-0" />
-                <span className="font-medium hidden xl:block">{label}</span>
+                <span className="font-medium">{label}</span>
               </Link>
             );
           })}
@@ -88,7 +88,7 @@ export default function AppShell({ children }: { children: React.ReactNode }) {
               className="flex items-center gap-3 px-3 py-2 rounded-xl text-[var(--text-secondary)] hover:text-[var(--violet)] hover:bg-white/5 transition"
             >
               <HiShieldCheck className="w-5 h-5 shrink-0" />
-              <span className="text-sm hidden xl:block">Admin</span>
+              <span className="text-sm">Admin</span>
             </Link>
           )}
           <Link
@@ -106,7 +106,7 @@ export default function AppShell({ children }: { children: React.ReactNode }) {
                 {currentUser?.username?.[0]?.toUpperCase() ?? "?"}
               </div>
             )}
-            <span className="text-sm font-medium truncate hidden xl:block">
+            <span className="text-sm font-medium truncate">
               {currentUser?.username ?? "Profile"}
             </span>
           </Link>
@@ -116,7 +116,7 @@ export default function AppShell({ children }: { children: React.ReactNode }) {
             className="flex items-center gap-3 px-3 py-2 rounded-xl text-[var(--text-muted)] hover:text-red-400 hover:bg-red-500/10 transition cursor-pointer w-full"
           >
             <HiArrowRightOnRectangle className="w-5 h-5 shrink-0" />
-            <span className="text-sm hidden xl:block">Log out</span>
+            <span className="text-sm">Log out</span>
           </button>
         </div>
       </aside>
@@ -153,7 +153,7 @@ export default function AppShell({ children }: { children: React.ReactNode }) {
         </Link>
       </nav>
 
-      <main className="flex-1 lg:ml-[72px] xl:ml-56 pb-20 lg:pb-0 min-h-screen">
+      <main className="flex-1 lg:ml-56 pb-20 lg:pb-0 min-h-screen">
         {children}
       </main>
     </div>
