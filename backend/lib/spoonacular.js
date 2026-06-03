@@ -166,10 +166,10 @@ function toRecipeHubRecord(spoonRecipe) {
     ingredients: {
       items,
       totals: {
-        calories: n.calories ?? 0,
-        protein: n.protein ?? 0,
-        carbs: n.carbs ?? 0,
-        fat: n.fat ?? 0,
+        calories: (n.calories ?? 0) * (spoonRecipe.servingSize ?? 1),
+        protein: (n.protein ?? 0) * (spoonRecipe.servingSize ?? 1),
+        carbs: (n.carbs ?? 0) * (spoonRecipe.servingSize ?? 1),
+        fat: (n.fat ?? 0) * (spoonRecipe.servingSize ?? 1),
         totalPrice: n.totalPrice ?? 0,
       },
     },
