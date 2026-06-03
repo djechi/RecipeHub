@@ -1,4 +1,4 @@
-const express = require("express");
+﻿const express = require("express");
 
 const prisma = require("../lib/prisma");
 const verifyToken = require("../middleware/verifyToken");
@@ -182,6 +182,39 @@ router.get("/:id", async (req, res) => {
   }
 });
 
+// PUT /api/recipes/:id - owner only
+router.put("/:id", verifyToken, async (req, res) => {
+  const id = parseInt(req.params.id, 10);
+  if (Number.isNaN(id)) return res.status(400).json({ error: "Invalid recipe id" });
+
+  try {
+    const recipe = await prisma.recipe.findUnique({ where: { id } });
+    if (!recipe) return res.status(404).json({ error: "Recipe not found" });
+    if (recipe.userId !== req.user.id) return res.status(403).json({ error: "Forbidden" });
+
+    const { title, description, ingredients, steps, cook_time, serving_size, category, tags, image_url } = req.body;
+
+    const updated = await prisma.recipe.update({
+      where: { id },
+      data: {
+        ...(title !== undefined && { title }),
+        ...(description !== undefined && { description }),
+        ...(ingredients !== undefined && { ingredients }),
+        ...(steps !== undefined && { steps }),
+        ...(cook_time !== undefined && { cookTime: cook_time }),
+        ...(serving_size !== undefined && { servingSize: parseInt(serving_size, 10) }),
+        ...(category !== undefined && { category }),
+        ...(tags !== undefined && { tags }),
+        ...(image_url !== undefined && { imageUrl: image_url }),
+      },
+    });
+
+    return res.json(updated);
+  } catch (err) {
+    console.error(err);
+    return res.status(500).json({ error: "Failed to update recipe" });
+  }
+});
 // DELETE /api/recipes/:id - owner only
 router.delete("/:id", verifyToken, async (req, res) => {
   const id = parseInt(req.params.id, 10);

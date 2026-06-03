@@ -170,7 +170,7 @@ export default function FeedPost({ recipe, matchPercent, index = 0 }: FeedPostPr
             type="button"
             onClick={handleLike}
             disabled={likeLoading}
-            className={`flex items-center gap-1.5 text-sm transition disabled:opacity-50 ${
+            className={`flex items-center gap-1.5 text-sm transition disabled:opacity-50 cursor-pointer ${
               userHasLiked
                 ? "text-[var(--accent)]"
                 : "text-[var(--text-secondary)] hover:text-[var(--accent)]"

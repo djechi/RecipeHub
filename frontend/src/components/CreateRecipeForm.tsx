@@ -29,28 +29,46 @@ const emptyIngredient = (): IngredientItem => ({
   amount: "100g",
 });
 
+type InitialData = {
+  title: string;
+  description: string;
+  ingredients: IngredientItem[];
+  steps: string[];
+  cookTime: string;
+  servingSize: string;
+  category: string;
+  tags: string[];
+  imageUrl: string;
+};
+
 type CreateRecipeFormProps = {
   onPosted?: (recipeId: number) => void;
   onCancel?: () => void;
+  recipeId?: number;
+  initialData?: InitialData;
 };
 
 export default function CreateRecipeForm({
   onPosted,
   onCancel,
+  recipeId,
+  initialData,
 }: CreateRecipeFormProps) {
   const router = useRouter();
 
-  const [title, setTitle] = useState("");
-  const [description, setDescription] = useState("");
-  const [ingredients, setIngredients] = useState<IngredientItem[]>([
-    emptyIngredient(),
-  ]);
-  const [steps, setSteps] = useState<string[]>([""]);
-  const [cookTime, setCookTime] = useState("");
-  const [servingSize, setServingSize] = useState("");
-  const [category, setCategory] = useState<string>(CATEGORIES[0]);
-  const [tags, setTags] = useState<string[]>([]);
-  const [imageUrl, setImageUrl] = useState("");
+  const [title, setTitle] = useState(initialData?.title ?? "");
+  const [description, setDescription] = useState(initialData?.description ?? "");
+  const [ingredients, setIngredients] = useState<IngredientItem[]>(
+    initialData?.ingredients?.length ? initialData.ingredients : [emptyIngredient()],
+  );
+  const [steps, setSteps] = useState<string[]>(
+    initialData?.steps?.length ? initialData.steps : [""],
+  );
+  const [cookTime, setCookTime] = useState(initialData?.cookTime ?? "");
+  const [servingSize, setServingSize] = useState(initialData?.servingSize ?? "");
+  const [category, setCategory] = useState<string>(initialData?.category ?? CATEGORIES[0]);
+  const [tags, setTags] = useState<string[]>(initialData?.tags ?? []);
+  const [imageUrl, setImageUrl] = useState(initialData?.imageUrl ?? "");
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState("");
   const [success, setSuccess] = useState(false);
@@ -212,8 +230,10 @@ export default function CreateRecipeForm({
 
     setSubmitting(true);
     try {
-      const res = await fetch(`${API_BASE}/api/recipes`, {
-        method: "POST",
+      const url = recipeId ? `${API_BASE}/api/recipes/${recipeId}` : `${API_BASE}/api/recipes`;
+      const method = recipeId ? "PUT" : "POST";
+      const res = await fetch(url, {
+        method,
         headers: authHeaders(),
         body: JSON.stringify({
           title: title.trim(),
@@ -229,7 +249,7 @@ export default function CreateRecipeForm({
       });
 
       const data = await res.json();
-      if (!res.ok) throw new Error(data.error || "Failed to create recipe");
+      if (!res.ok) throw new Error(data.error || (recipeId ? "Failed to update recipe" : "Failed to create recipe"));
 
       setSuccess(true);
       if (onPosted) {
@@ -250,7 +270,7 @@ export default function CreateRecipeForm({
     <div className="max-w-3xl mx-auto">
       {success && (
         <div className="mb-6 rounded-xl border border-[var(--nutrition)]/40 bg-[var(--nutrition-soft)] p-4 text-[var(--nutrition)] text-center font-medium">
-          Recipe posted! Redirecting…
+          {recipeId ? "Recipe updated! Redirecting…" : "Recipe posted! Redirecting…"}
         </div>
       )}
 
@@ -483,7 +503,7 @@ export default function CreateRecipeForm({
             disabled={submitting || success}
             className="flex-1 btn-primary py-3 cursor-pointer"
           >
-            {submitting ? "Posting…" : "Post to feed"}
+            {submitting ? (recipeId ? "Saving…" : "Posting…") : (recipeId ? "Save changes" : "Post to feed")}
           </button>
           {onCancel && (
             <button

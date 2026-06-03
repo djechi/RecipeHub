@@ -8,7 +8,7 @@ import CommentList, { type Comment } from "@/components/CommentList";
 import CommentInput from "@/components/CommentInput";
 import LikeDislikeButtons from "@/components/LikeDislikeButtons";
 import RecipeStatsBar from "@/components/RecipeStatsBar";
-import { API_BASE, type AuthUser, getStoredUser } from "@/lib/api";
+import { API_BASE, type AuthUser, getStoredUser, isAdmin } from "@/lib/api";
 import {
   parseIngredientsPayload,
   getRecipeMacros,
@@ -80,7 +80,10 @@ export default function RecipeDetailPage() {
   async function handleDelete() {
     if (!confirm("Delete this recipe?")) return;
     const token = localStorage.getItem("token");
-    const res = await fetch(`${API_BASE}/api/recipes/${id}`, {
+    const url = isAdmin(currentUser) && recipe?.user.id !== currentUser?.id
+      ? `${API_BASE}/api/admin/recipes/${id}`
+      : `${API_BASE}/api/recipes/${id}`;
+    const res = await fetch(url, {
       method: "DELETE",
       headers: { Authorization: `Bearer ${token}` },
     });
@@ -189,15 +192,25 @@ export default function RecipeDetailPage() {
                   </span>
                 </Link>
               </div>
-              {currentUser?.id === recipe.user.id && (
-                <button
-                  type="button"
-                  onClick={handleDelete}
-                  className="btn-ghost text-red-400 border-red-500/30 text-sm px-3 py-1.5 cursor-pointer hover:bg-red-500/10"
-                >
-                  Delete
-                </button>
-              )}
+              <div className="flex items-center gap-2">
+                {currentUser?.id === recipe.user.id && (
+                  <Link
+                    href={`/recipes/${recipe.id}/edit`}
+                    className="btn-ghost text-sm px-3 py-1.5 cursor-pointer"
+                  >
+                    Edit
+                  </Link>
+                )}
+                {(currentUser?.id === recipe.user.id || isAdmin(currentUser)) && (
+                  <button
+                    type="button"
+                    onClick={handleDelete}
+                    className="btn-ghost text-red-400 border-red-500/30 text-sm px-3 py-1.5 cursor-pointer hover:bg-red-500/10"
+                  >
+                    Delete
+                  </button>
+                )}
+              </div>
             </div>
 
             <div className="flex flex-wrap gap-2 mt-4">
