@@ -67,7 +67,14 @@ export default function RecipeDetailPage() {
         }
       })
       .catch((err) => setError(err.message || "Failed to load recipe"))
-      .finally(() => setLoading(false));
+      .finally(() => {
+        setLoading(false);
+        if (window.location.hash === "#comments") {
+          setTimeout(() => {
+            document.getElementById("comments")?.scrollIntoView({ behavior: "smooth" });
+          }, 100);
+        }
+      });
   }, [id, currentUser, router]);
 
   async function handleDelete() {
