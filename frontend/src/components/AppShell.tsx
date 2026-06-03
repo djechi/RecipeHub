@@ -1,9 +1,9 @@
-"use client";
+﻿"use client";
 
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
-import { API_BASE, getStoredUser, isAdmin } from "@/lib/api";
+import { API_BASE, AuthUser, getStoredUser, isAdmin } from "@/lib/api";
 import {
   HiHome,
   HiMagnifyingGlass,
@@ -22,7 +22,11 @@ const NAV = [
 export default function AppShell({ children }: { children: React.ReactNode }) {
   const pathname = usePathname();
   const router = useRouter();
-  const [currentUser] = useState(() => getStoredUser());
+  const [currentUser, setCurrentUser] = useState<AuthUser | null>(null);
+
+  useEffect(() => {
+    setCurrentUser(getStoredUser());
+  }, []);
   const [avatarUrl, setAvatarUrl] = useState<string | null>(null);
 
   useEffect(() => {
@@ -48,7 +52,7 @@ export default function AppShell({ children }: { children: React.ReactNode }) {
           className="flex items-center gap-2 px-4 xl:px-5 py-5 border-b border-[var(--border)]"
         >
           <span className="w-9 h-9 rounded-xl bg-[var(--gradient-hero)] flex items-center justify-center text-lg shrink-0">
-            🍳
+            ðŸ³
           </span>
           <span className="font-display font-semibold text-lg hidden xl:block bg-[var(--gradient-hero)] bg-clip-text text-transparent">
             RecipeHub
