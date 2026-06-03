@@ -1,9 +1,11 @@
 "use client";
 
+import { useState, useEffect } from "react";
 import Link from "next/link";
 import RecipeStatsBar from "@/components/RecipeStatsBar";
 import { timeAgo } from "@/lib/recipeUtils";
 import { HiChatBubbleLeft, HiHeart, HiBookmark } from "react-icons/hi2";
+import { API_BASE, authHeaders, getStoredToken } from "@/lib/api";
 
 export type FeedRecipe = {
   id: number;
@@ -27,6 +29,56 @@ type FeedPostProps = {
 };
 
 export default function FeedPost({ recipe, matchPercent, index = 0 }: FeedPostProps) {
+  const [likeCount, setLikeCount] = useState(recipe.likeCount ?? 0);
+  const [userHasLiked, setUserHasLiked] = useState(false);
+  const [likeLoading, setLikeLoading] = useState(false);
+
+  useEffect(() => {
+    if (!getStoredToken()) return;
+    fetch(`${API_BASE}/api/recipes/${recipe.id}/likes`, { headers: authHeaders() })
+      .then((res) => (res.ok ? res.json() : null))
+      .then((data) => {
+        if (data) {
+          setLikeCount(data.likeCount);
+          setUserHasLiked(data.userHasLiked);
+        }
+      });
+  }, [recipe.id]);
+
+  async function handleLike(e: React.MouseEvent) {
+    e.preventDefault();
+    e.stopPropagation();
+    if (!getStoredToken() || likeLoading) return;
+    const wasLiked = userHasLiked;
+    setUserHasLiked(!wasLiked);
+    setLikeCount((prev) => (wasLiked ? prev - 1 : prev + 1));
+    setLikeLoading(true);
+    try {
+      const res = await fetch(`${API_BASE}/api/recipes/${recipe.id}/like`, {
+        method: "POST",
+        headers: authHeaders(),
+      });
+      if (res.ok) {
+        const likesRes = await fetch(`${API_BASE}/api/recipes/${recipe.id}/likes`, {
+          headers: authHeaders(),
+        });
+        if (likesRes.ok) {
+          const data = await likesRes.json();
+          setLikeCount(data.likeCount);
+          setUserHasLiked(data.userHasLiked);
+        }
+      } else {
+        setUserHasLiked(wasLiked);
+        setLikeCount((prev) => (wasLiked ? prev + 1 : prev - 1));
+      }
+    } catch {
+      setUserHasLiked(wasLiked);
+      setLikeCount((prev) => (wasLiked ? prev + 1 : prev - 1));
+    } finally {
+      setLikeLoading(false);
+    }
+  }
+
   return (
     <article
       className="card-surface overflow-hidden animate-fade-up"
@@ -114,13 +166,19 @@ export default function FeedPost({ recipe, matchPercent, index = 0 }: FeedPostPr
 
         {/* Engagement row */}
         <div className="flex items-center gap-4 mt-4 pt-3 border-t border-[var(--border)]">
-          <Link
-            href={`/recipes/${recipe.id}`}
-            className="flex items-center gap-1.5 text-sm text-[var(--text-secondary)] hover:text-[var(--accent)] transition"
+          <button
+            type="button"
+            onClick={handleLike}
+            disabled={likeLoading}
+            className={`flex items-center gap-1.5 text-sm transition disabled:opacity-50 ${
+              userHasLiked
+                ? "text-[var(--accent)]"
+                : "text-[var(--text-secondary)] hover:text-[var(--accent)]"
+            }`}
           >
             <HiHeart className="w-5 h-5" />
-            <span>{recipe.likeCount ?? 0}</span>
-          </Link>
+            <span>{likeCount}</span>
+          </button>
           <Link
             href={`/recipes/${recipe.id}#comments`}
             className="flex items-center gap-1.5 text-sm text-[var(--text-secondary)] hover:text-[var(--mint)] transition"
