@@ -1,4 +1,4 @@
-"use client";
+﻿"use client";
 
 import { useState } from "react";
 import { useRouter } from "next/navigation";
@@ -192,6 +192,7 @@ export default function CreateRecipeForm({
 
     if (!title.trim() || !description.trim()) {
       setError("Title and description are required.");
+      window.scrollTo({ top: 0, behavior: "smooth" });
       return;
     }
     if (
@@ -200,10 +201,12 @@ export default function CreateRecipeForm({
         : filledIngredients.items.length) === 0
     ) {
       setError("Add at least one USDA ingredient.");
+      window.scrollTo({ top: 0, behavior: "smooth" });
       return;
     }
     if (filledSteps.length === 0) {
       setError("Add at least one step.");
+      window.scrollTo({ top: 0, behavior: "smooth" });
       return;
     }
 
@@ -292,7 +295,7 @@ export default function CreateRecipeForm({
         </div>
 
         <div className="card-surface p-6">
-          <h2 className="font-semibold mb-1">Ingredients</h2>
+          <h2 className="font-semibold mb-1">Ingredients <span className="text-[var(--accent)]">*</span></h2>
           <p className="text-xs text-[var(--text-muted)] mb-4">
             Search USDA, pick a food, then set how much you use (e.g. 200g, 2 cups).
             Nutrition is calculated automatically.
@@ -365,7 +368,7 @@ export default function CreateRecipeForm({
         </div>
 
         <div className="card-surface p-6">
-          <h2 className="font-semibold mb-4">Steps</h2>
+          <h2 className="font-semibold mb-4">Steps <span className="text-[var(--accent)]">*</span></h2>
           <div className="space-y-3">
             {steps.map((step, i) => (
               <div key={i} className="flex gap-2">
@@ -386,7 +389,9 @@ export default function CreateRecipeForm({
                 <button
                   type="button"
                   onClick={() =>
-                    setSteps((p) => (p.length > 1 ? p.filter((_, idx) => idx !== i) : p))
+                    setSteps((p) =>
+                      p.length > 1 ? p.filter((_, idx) => idx !== i) : [""],
+                    )
                   }
                   className="text-[var(--text-muted)] hover:text-red-400 cursor-pointer p-2"
                 >
