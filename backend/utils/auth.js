@@ -11,6 +11,7 @@ function toPublicUser(user) {
     id: user.id,
     username: user.username,
     email: user.email,
+    avatarUrl: user.avatarUrl,
     bio: user.bio,
     cookingExperience: user.cookingExperience,
     role: user.role ?? "user",

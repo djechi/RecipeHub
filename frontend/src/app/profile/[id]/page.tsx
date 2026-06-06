@@ -127,6 +127,9 @@ const ProfilePage = () => {
         JSON.stringify({
           ...storedUser,
           username: data.user.username,
+          avatarUrl: data.user.avatarUrl,
+          bio: data.user.bio,
+          cookingExperience: data.user.cookingExperience,
         }),
       );
 
