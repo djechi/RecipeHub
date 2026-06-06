@@ -238,9 +238,9 @@ export default function AdminDashboardPage() {
             <tbody>
               {users.map((user) => (
                 <tr key={user.id} className="border-b border-gray-100">
-                  <td className="py-3 pr-4 font-medium">{user.username}</td>
-                  <td className="py-3 pr-4">{user.email}</td>
-                  <td className="py-3 pr-4">
+                  <td className="py-3 pr-4 font-medium text-black">{user.username}</td>
+                  <td className="py-3 pr-4 text-black">{user.email}</td>
+                  <td className="py-3 pr-4 text-black">
                     <span
                       className={
                         user.role === "admin"
@@ -291,9 +291,9 @@ export default function AdminDashboardPage() {
             <tbody>
               {recipes.map((recipe) => (
                 <tr key={recipe.id} className="border-b border-gray-100">
-                  <td className="py-3 pr-4 font-medium">{recipe.title}</td>
-                  <td className="py-3 pr-4">{recipe.author}</td>
-                  <td className="py-3 pr-4">{recipe.likeCount}</td>
+                  <td className="py-3 pr-4 font-medium text-black">{recipe.title}</td>
+                  <td className="py-3 pr-4 text-black">{recipe.author}</td>
+                  <td className="py-3 pr-4 text-black">{recipe.likeCount}</td>
                   <td className="py-3">
                     <button
                       type="button"
@@ -323,9 +323,9 @@ export default function AdminDashboardPage() {
             <tbody>
               {comments.map((comment) => (
                 <tr key={comment.id} className="border-b border-gray-100">
-                  <td className="py-3 pr-4 max-w-xs truncate">{comment.body}</td>
-                  <td className="py-3 pr-4">{comment.author}</td>
-                  <td className="py-3 pr-4">{comment.recipeTitle}</td>
+                  <td className="py-3 pr-4 max-w-xs truncate text-black">{comment.body}</td>
+                  <td className="py-3 pr-4 text-black">{comment.author}</td>
+                  <td className="py-3 pr-4 text-black">{comment.recipeTitle}</td>
                   <td className="py-3">
                     <button
                       type="button"

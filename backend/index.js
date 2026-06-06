@@ -2,10 +2,9 @@ const express = require("express");
 const cors = require("cors");
 const path = require("path");
 const dotenv = require("dotenv");
+dotenv.config();
 
 const authRoutes = require("./routes/auth");
-
-dotenv.config();
 
 const app = express();
 const PORT = 8080;
