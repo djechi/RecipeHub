@@ -27,6 +27,25 @@ type ProfileUser = {
   createdAt: string;
 };
 
+const CHEF_SKILL_LEVELS = [
+  { value: "Beginner", description: "Just learning the basics" },
+  { value: "Home Cook", description: "Comfortable with everyday meals" },
+  { value: "Experienced Cook", description: "Confident with complex recipes" },
+  { value: "Professional Chef", description: "Trained or restaurant experience" },
+] as const;
+
+const LEGACY_SKILL_MAP: Record<string, string> = {
+  Novice: "Beginner",
+  Advanced: "Home Cook",
+  Proficient: "Experienced Cook",
+  Expert: "Professional Chef",
+};
+
+function normalizeSkillLevel(value: string | null | undefined): string {
+  if (!value) return "";
+  return LEGACY_SKILL_MAP[value] ?? value;
+}
+
 const ProfilePage = () => {
   const router = useRouter();
   const params = useParams();
@@ -67,7 +86,7 @@ const ProfilePage = () => {
         setRecipes(data.recipes ?? []);
         setUsername(data.user?.username ?? "");
         setBio(data.user?.bio ?? "");
-        setCookingExp(data.user?.cookingExperience ?? "");
+        setCookingExp(normalizeSkillLevel(data.user?.cookingExperience));
         setAvatarUrl(data.user?.avatarUrl ?? "");
       })
       .catch(() => {})
@@ -190,9 +209,9 @@ const ProfilePage = () => {
                 </h1>
                 {profileUser.cookingExperience && (
                   <p className="text-sm mt-1 text-[var(--text-secondary)]">
-                    Culinary level:{" "}
+                    Chef skill level:{" "}
                     <span className="text-[var(--accent)] font-semibold">
-                      {profileUser.cookingExperience}
+                      {normalizeSkillLevel(profileUser.cookingExperience)}
                     </span>
                   </p>
                 )}
@@ -213,45 +232,89 @@ const ProfilePage = () => {
           </div>
 
           {isOwner && editing && (
-            <form onSubmit={handleSubmit} className="mt-6 flex flex-col gap-4">
-              <input
-                type="text"
-                value={username}
-                onChange={(e) => setUsername(e.target.value)}
-                placeholder="Username"
-                className="input-field"
-              />
-              <input
-                type="text"
-                value={avatarUrl}
-                onChange={(e) => setAvatarUrl(e.target.value)}
-                placeholder="Avatar image URL"
-                className="input-field"
-              />
-              <textarea
-                value={bio}
-                onChange={(e) => setBio(e.target.value)}
-                rows={3}
-                placeholder="Tell us about yourself…"
-                className="input-field resize-none"
-              />
+            <form
+              onSubmit={handleSubmit}
+              className="mt-6 pt-6 border-t border-[var(--border)] flex flex-col gap-5"
+            >
+              <h2 className="font-display text-lg font-semibold">Edit profile</h2>
+
               <div className="flex flex-col gap-2">
-                {["Novice", "Advanced", "Proficient", "Expert"].map((level) => (
+                <label
+                  htmlFor="profile-username"
+                  className="block text-sm font-medium text-[var(--text-secondary)]"
+                >
+                  Username
+                </label>
+                <input
+                  id="profile-username"
+                  type="text"
+                  value={username}
+                  onChange={(e) => setUsername(e.target.value)}
+                  placeholder="Your display name"
+                  className="input-field"
+                />
+              </div>
+
+              <div className="flex flex-col gap-2">
+                <label
+                  htmlFor="profile-avatar"
+                  className="block text-sm font-medium text-[var(--text-secondary)]"
+                >
+                  Avatar image URL
+                </label>
+                <input
+                  id="profile-avatar"
+                  type="text"
+                  value={avatarUrl}
+                  onChange={(e) => setAvatarUrl(e.target.value)}
+                  placeholder="https://example.com/your-photo.jpg"
+                  className="input-field"
+                />
+              </div>
+
+              <div className="flex flex-col gap-2">
+                <label
+                  htmlFor="profile-bio"
+                  className="block text-sm font-medium text-[var(--text-secondary)]"
+                >
+                  Bio
+                </label>
+                <textarea
+                  id="profile-bio"
+                  value={bio}
+                  onChange={(e) => setBio(e.target.value)}
+                  rows={3}
+                  placeholder="Tell us about yourself…"
+                  className="input-field resize-none"
+                />
+              </div>
+
+              <fieldset className="flex flex-col gap-3">
+                <legend className="text-sm font-medium text-[var(--text-secondary)] mb-1">
+                  Chef skill level
+                </legend>
+                {CHEF_SKILL_LEVELS.map(({ value, description }) => (
                   <label
-                    key={level}
-                    className="flex items-center gap-2 cursor-pointer"
+                    key={value}
+                    className="flex items-start gap-2 cursor-pointer"
                   >
                     <input
                       type="radio"
                       name="cookingExp"
-                      value={level}
-                      checked={cookingExp === level}
+                      value={value}
+                      checked={cookingExp === value}
                       onChange={(e) => setCookingExp(e.target.value)}
+                      className="mt-1"
                     />
-                    <span>{level}</span>
+                    <span>
+                      <span className="font-medium">{value}</span>
+                      <span className="block text-xs text-[var(--text-muted)]">
+                        {description}
+                      </span>
+                    </span>
                   </label>
                 ))}
-              </div>
+              </fieldset>
 
               {error && <p className="text-red-500 text-sm">{error}</p>}
               {success && (
