@@ -12,7 +12,7 @@ Social recipe app — pick ingredients, find recipes you can make, track cost & 
 
 
 
-**Stack:** Next.js · Express · PostgreSQL · Prisma · USDA + Spoonacular APIs
+**Stack:** Next.js · Node.js + Express · PostgreSQL + Prisma · USDA + Spoonacular APIs + Gemini API + Google 2.0 Auth
 
 Spoonacular recipes can be viewed in-app and **saved to RecipeHub** (likes, comments, feed).
 
