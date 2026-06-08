@@ -43,6 +43,12 @@ export default function RecipeFindPanel() {
   const [aiBusy, setAiBusy] = useState(false);
   const [aiIdeas, setAiIdeas] = useState<Array<{ title: string; blurb: string }>>([]);
 
+  const pantryNames = pantry.map((p) => p.name);
+  const pantryCost = pantry.reduce(
+    (s, p) => s + Number((p as { defaultPrice?: number }).defaultPrice ?? 0),
+    0,
+  );
+
   useEffect(() => {
     if (pantryNames.length === 0) {
       setRecipes([]);
@@ -67,12 +73,6 @@ export default function RecipeFindPanel() {
 
     return () => clearTimeout(timer);
   }, [pantryNames.join(",")]);
-
-  const pantryNames = pantry.map((p) => p.name);
-  const pantryCost = pantry.reduce(
-    (s, p) => s + Number((p as { defaultPrice?: number }).defaultPrice ?? 0),
-    0,
-  );
 
   useEffect(() => {
     if (pantryNames.length === 0) {
