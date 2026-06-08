@@ -41,8 +41,6 @@ export default function RecipeFindPanel() {
   const [spoonRecipes, setSpoonRecipes] = useState<SpoonRecipe[]>([]);
   const [loading, setLoading] = useState(true);
   const [spoonLoading, setSpoonLoading] = useState(false);
-  const [aiBusy, setAiBusy] = useState(false);
-  const [aiIdeas, setAiIdeas] = useState<Array<{ title: string; blurb: string }>>([]);
 
   const pantryNames = pantry.map((p) => p.name);
   const pantryCost = pantry.reduce(
@@ -117,38 +115,13 @@ export default function RecipeFindPanel() {
 
   const canMakeCount = results.filter((r) => r.canMake).length;
 
-  async function getAiIdeas() {
-    if (pantryNames.length < 2) {
-      alert("Add at least 2 ingredients first.");
-      return;
-    }
-    setAiBusy(true);
-    try {
-      const res = await fetch(`${API_BASE}/api/food/ai/meal-ideas`, {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ ingredients: pantryNames }),
-      });
-      const data = await res.json();
-      if (!res.ok) {
-        alert(data.error || "AI ideas failed.");
-        return;
-      }
-      setAiIdeas(Array.isArray(data.ideas) ? data.ideas : []);
-    } catch {
-      alert("Could not reach AI service.");
-    } finally {
-      setAiBusy(false);
-    }
-  }
-
   return (
     <div className="grid grid-cols-1 lg:grid-cols-[340px_1fr] gap-6">
       <IngredientPicker selected={pantry} onChange={setPantry} compact />
 
       <div>
         {pantry.length > 0 && (
-          <div className="card-surface p-4 mb-4 space-y-3">
+          <div className="card-surface p-4 mb-4">
             <div className="flex flex-wrap gap-3 items-center">
             <div>
               <p className="text-xs text-[var(--text-muted)] uppercase tracking-wide">
@@ -171,29 +144,6 @@ export default function RecipeFindPanel() {
               </p>
             </div>
             </div>
-            <div className="flex items-center gap-2">
-              <button
-                type="button"
-                onClick={getAiIdeas}
-                disabled={aiBusy}
-                className="px-3 py-1.5 text-xs rounded-lg border border-[var(--sky)]/40 text-[var(--sky)] hover:bg-[var(--sky-soft)] disabled:opacity-40 cursor-pointer"
-              >
-                {aiBusy ? "Thinking…" : "AI: what should I cook?"}
-              </button>
-              {aiIdeas.length > 0 && (
-                <span className="text-xs text-[var(--sky)]">{aiIdeas.length} idea(s)</span>
-              )}
-            </div>
-            {aiIdeas.length > 0 && (
-              <ul className="space-y-1.5 text-sm">
-                {aiIdeas.map((idea, idx) => (
-                  <li key={`${idea.title}-${idx}`} className="text-[var(--text-secondary)]">
-                    <span className="text-[var(--sky)] font-semibold">{idea.title}:</span>{" "}
-                    {idea.blurb}
-                  </li>
-                ))}
-              </ul>
-            )}
           </div>
         )}
 
