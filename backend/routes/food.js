@@ -3,6 +3,7 @@ const prisma = require("../lib/prisma");
 const usda = require("../lib/usda");
 const spoonacular = require("../lib/spoonacular");
 const aiNutrition = require("../lib/aiNutrition");
+const { parseIngredientQueryParam } = require("../lib/ingredientMatch");
 const verifyToken = require("../middleware/verifyToken");
 const { optionalVerifyToken } = require("../middleware/verifyToken");
 
@@ -274,14 +275,11 @@ router.post("/recipes/spoonacular/:id/save", verifyToken, async (req, res) => {
   }
 });
 
-// GET /api/food/recipes/by-ingredients?ingredients=chicken,rice
+// GET /api/food/recipes/by-ingredients?ingredients=chicken&ingredients=rice
 router.get("/recipes/by-ingredients", async (req, res) => {
-  const raw = String(req.query.ingredients ?? "").trim();
-  if (!raw) {
-    return res.json({ recipes: [] });
-  }
-
-  const names = raw.split(",").map((s) => s.trim()).filter(Boolean);
+  const names = parseIngredientQueryParam(req.query).map((s) =>
+    String(s).trim(),
+  );
   if (names.length === 0) {
     return res.json({ recipes: [] });
   }

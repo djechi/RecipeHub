@@ -223,19 +223,43 @@ export function ingredientKey(name: string): string {
   return name.trim().toLowerCase();
 }
 
+function significantWords(text: string): string[] {
+  return ingredientKey(text)
+    .split(/[\s,;/]+/)
+    .map((w) => w.replace(/[^a-z0-9]/g, ""))
+    .filter((w) => w.length > 2);
+}
+
+export function ingredientsMatch(pantryName: string, recipeName: string): boolean {
+  const p = ingredientKey(pantryName);
+  const r = ingredientKey(recipeName);
+  if (!p || !r) return false;
+  if (r.includes(p) || p.includes(r)) return true;
+
+  const pWords = significantWords(pantryName);
+  const rWords = significantWords(recipeName);
+  return pWords.some((pw) =>
+    rWords.some((rw) => pw === rw || pw.includes(rw) || rw.includes(pw)),
+  );
+}
+
+/** Build ?ingredients=a&ingredients=b without splitting names on commas. */
+export function buildIngredientSearchParams(names: string[]): string {
+  const params = new URLSearchParams();
+  for (const name of names) {
+    if (name.trim()) params.append("ingredients", name.trim());
+  }
+  return params.toString();
+}
+
 export function recipeMatchesPantry(
   recipeIngredients: IngredientItem[],
   pantryNames: string[],
 ): boolean {
   if (recipeIngredients.length === 0 || pantryNames.length === 0) return false;
-
-  const pantry = pantryNames.map(ingredientKey);
-  return recipeIngredients.every((ing) => {
-    const key = ingredientKey(ing.name);
-    return pantry.some(
-      (p) => key.includes(p) || p.includes(key) || key.split(" ")[0] === p.split(" ")[0],
-    );
-  });
+  return recipeIngredients.every((ing) =>
+    pantryNames.some((p) => ingredientsMatch(p, ing.name)),
+  );
 }
 
 export function matchScore(
@@ -243,11 +267,9 @@ export function matchScore(
   pantryNames: string[],
 ): number {
   if (recipeIngredients.length === 0) return 0;
-  const pantry = pantryNames.map(ingredientKey);
-  const matched = recipeIngredients.filter((ing) => {
-    const key = ingredientKey(ing.name);
-    return pantry.some((p) => key.includes(p) || p.includes(key));
-  });
+  const matched = recipeIngredients.filter((ing) =>
+    pantryNames.some((p) => ingredientsMatch(p, ing.name)),
+  );
   return Math.round((matched.length / recipeIngredients.length) * 100);
 }
 

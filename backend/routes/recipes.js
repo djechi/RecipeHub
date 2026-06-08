@@ -2,33 +2,18 @@
 
 const prisma = require("../lib/prisma");
 const verifyToken = require("../middleware/verifyToken");
+const {
+  ingredientNamesFromPayload,
+  parseIngredientQueryParam,
+  recipeMatchesPantry,
+  matchScore,
+} = require("../lib/ingredientMatch");
 
 const router = express.Router();
 
-function normalizeIngredientNames(ingredients) {
-  if (!Array.isArray(ingredients)) return [];
-  return ingredients.map((item) => {
-    if (typeof item === "string") return item.trim().toLowerCase();
-    if (item && typeof item === "object" && item.name) {
-      return String(item.name).trim().toLowerCase();
-    }
-    return String(item).trim().toLowerCase();
-  }).filter(Boolean);
-}
-
-function recipeMatchesPantry(recipeIngredients, pantryNames) {
-  if (!recipeIngredients.length || !pantryNames.length) return false;
-  return recipeIngredients.every((ri) =>
-    pantryNames.some((p) => ri.includes(p) || p.includes(ri)),
-  );
-}
-
-// GET /api/recipes/match?ingredients=chicken,rice
+// GET /api/recipes/match?ingredients=chicken&ingredients=rice
 router.get("/match", async (req, res) => {
-  const pantryNames = (req.query.ingredients || "")
-    .split(",")
-    .map((s) => s.trim().toLowerCase())
-    .filter(Boolean);
+  const pantryNames = parseIngredientQueryParam(req.query);
 
   if (pantryNames.length === 0) {
     return res.json({ recipes: [] });
@@ -52,13 +37,9 @@ router.get("/match", async (req, res) => {
 
     const matched = recipes
       .map((recipe) => {
-        const names = normalizeIngredientNames(recipe.ingredients);
+        const names = ingredientNamesFromPayload(recipe.ingredients);
         const canMake = recipeMatchesPantry(names, pantryNames);
-        const matchedCount = names.filter((n) =>
-          pantryNames.some((p) => n.includes(p) || p.includes(n)),
-        ).length;
-        const score =
-          names.length > 0 ? Math.round((matchedCount / names.length) * 100) : 0;
+        const score = matchScore(names, pantryNames);
         return { ...recipe, canMake, matchScore: score };
       })
       .filter((r) => r.matchScore > 0)

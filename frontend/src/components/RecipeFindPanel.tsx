@@ -11,6 +11,7 @@ import {
   normalizeIngredients,
   getRecipeMacros,
   formatPrice,
+  buildIngredientSearchParams,
 } from "@/lib/recipeUtils";
 
 type RecipeRow = {
@@ -60,7 +61,7 @@ export default function RecipeFindPanel() {
     const timer = setTimeout(async () => {
       try {
         const res = await fetch(
-          `${API_BASE}/api/recipes/match?ingredients=${encodeURIComponent(pantryNames.join(","))}`,
+          `${API_BASE}/api/recipes/match?${buildIngredientSearchParams(pantryNames)}`,
         );
         const data = await res.json();
         setRecipes(data.recipes ?? []);
@@ -84,7 +85,7 @@ export default function RecipeFindPanel() {
       setSpoonLoading(true);
       try {
         const res = await fetch(
-          `${API_BASE}/api/food/recipes/by-ingredients?ingredients=${encodeURIComponent(pantryNames.join(","))}`,
+          `${API_BASE}/api/food/recipes/by-ingredients?${buildIngredientSearchParams(pantryNames)}`,
         );
         const data = await res.json();
         setSpoonRecipes(data.recipes ?? []);
