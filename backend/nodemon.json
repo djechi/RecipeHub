@@ -1,5 +1,11 @@
 {
-  "watch": ["index.js", "routes/"],
+  "watch": ["index.js", "routes/", "lib/", "middleware/"],
   "ext": "js",
-  "ignore": ["node_modules/", "prisma/"]
+  "ignore": [
+    "node_modules/",
+    "prisma/",
+    "generated/",
+    "uploads/",
+    "*.log"
+  ]
 }

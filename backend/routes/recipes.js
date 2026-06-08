@@ -37,7 +37,15 @@ router.get("/match", async (req, res) => {
   try {
     const recipes = await prisma.recipe.findMany({
       orderBy: { createdAt: "desc" },
-      include: {
+      take: 100,
+      select: {
+        id: true,
+        title: true,
+        description: true,
+        ingredients: true,
+        servingSize: true,
+        cookTime: true,
+        imageUrl: true,
         user: { select: { id: true, username: true, avatarUrl: true } },
       },
     });

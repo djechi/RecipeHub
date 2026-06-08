@@ -44,12 +44,29 @@ export default function RecipeFindPanel() {
   const [aiIdeas, setAiIdeas] = useState<Array<{ title: string; blurb: string }>>([]);
 
   useEffect(() => {
-    fetch(`${API_BASE}/api/recipes?limit=50`)
-      .then((res) => res.json())
-      .then((data) => setRecipes(data.recipes ?? []))
-      .catch(() => setRecipes([]))
-      .finally(() => setLoading(false));
-  }, []);
+    if (pantryNames.length === 0) {
+      setRecipes([]);
+      setLoading(false);
+      return;
+    }
+
+    setLoading(true);
+    const timer = setTimeout(async () => {
+      try {
+        const res = await fetch(
+          `${API_BASE}/api/recipes/match?ingredients=${encodeURIComponent(pantryNames.join(","))}`,
+        );
+        const data = await res.json();
+        setRecipes(data.recipes ?? []);
+      } catch {
+        setRecipes([]);
+      } finally {
+        setLoading(false);
+      }
+    }, 300);
+
+    return () => clearTimeout(timer);
+  }, [pantryNames.join(",")]);
 
   const pantryNames = pantry.map((p) => p.name);
   const pantryCost = pantry.reduce(

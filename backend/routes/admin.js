@@ -80,7 +80,10 @@ router.get("/recipes", async (_req, res) => {
   try {
     const recipes = await prisma.recipe.findMany({
       orderBy: { createdAt: "desc" },
-      include: {
+      take: 100,
+      select: {
+        id: true,
+        title: true,
         user: { select: { username: true } },
       },
     });
@@ -118,7 +121,11 @@ router.get("/comments", async (_req, res) => {
   try {
     const comments = await prisma.comment.findMany({
       orderBy: { createdAt: "desc" },
-      include: {
+      take: 100,
+      select: {
+        id: true,
+        body: true,
+        recipeId: true,
         user: { select: { username: true } },
         recipe: { select: { title: true } },
       },
