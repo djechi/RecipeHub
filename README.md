@@ -120,3 +120,8 @@ cd backend && npx prisma studio
 
 CS110 Final Project — Aaron, DJ & Brandon
 
+## Division of Roles
+
+Aaron - Recipe feed and recipe creation functionality
+DJ - Database architecture and user authentication (Google OAuth and standard email/password sign-in)
+Brandon - Ingredient-based recipe search, third-party API integration, and admin dashboard
